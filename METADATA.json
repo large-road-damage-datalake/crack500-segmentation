@@ -19,7 +19,7 @@
       "primary_task": "segmentation",
       "task_subtype": "semantic_segmentation"
     },
-    "label_taxonomy_version": "road_damage_v2",
+    "label_taxonomy_version": "road_damage_v2.1",
     "segmentation_type": "semantic_segmentation",
     "task_subtype": "semantic_segmentation"
   },
@@ -124,7 +124,7 @@
     }
   ],
   "class_taxonomy": {
-    "version": "road_damage_v2",
+    "version": "road_damage_v2.1",
     "classes": [
       {
         "canonical_name": "crack",

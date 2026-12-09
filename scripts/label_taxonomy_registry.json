@@ -1,5 +1,5 @@
 {
-  "version": "road_damage_v2",
+  "version": "road_damage_v2.1",
   "compatibility": {
     "legacy_key": "canonical_classes",
     "legacy_role_field": "role",
@@ -702,6 +702,65 @@
       ]
     },
     {
+      "canonical_name": "surface.raveling",
+      "display_name": "Raveling",
+      "description": "Surface wearing away as aggregate particles dislodge, leaving a rough, pitted texture.",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "surface_distress",
+      "damage_subtype": "raveling",
+      "role": "damage_target",
+      "semantic_role": "damage",
+      "training_role": "target",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "provisional",
+      "aliases": [
+        "raveling",
+        "ravelling",
+        "Raveling",
+        "Ravelling"
+      ]
+    },
+    {
+      "canonical_name": "surface.bleeding",
+      "display_name": "Bleeding",
+      "description": "Excess asphalt binder rising to the surface, leaving a shiny, sticky film.",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "surface_distress",
+      "damage_subtype": "bleeding",
+      "role": "damage_target",
+      "semantic_role": "damage",
+      "training_role": "target",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "provisional",
+      "aliases": [
+        "bleeding",
+        "Bleeding",
+        "flushing"
+      ]
+    },
+    {
       "canonical_name": "context.road_marking",
       "display_name": "Road Marking",
       "description": "Painted road markings such as lane lines, crosswalks and arrows.",
@@ -1097,6 +1156,35 @@
         "manhole cover",
         "Manhole Cover",
         "manhole_cover"
+      ]
+    },
+    {
+      "canonical_name": "context.induction_loop",
+      "display_name": "Induction Loop",
+      "description": "Vehicle-detection sensor loop cut into the road surface and sealed.",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "context_non_damage",
+      "damage_subtype": "induction_loop",
+      "role": "context",
+      "semantic_role": "road_feature",
+      "training_role": "context",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "provisional",
+      "aliases": [
+        "induction_loop",
+        "induction loop",
+        "Induction Loop"
       ]
     },
     {
