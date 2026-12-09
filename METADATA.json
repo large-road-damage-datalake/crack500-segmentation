@@ -4,7 +4,7 @@
     "id": "crack500-segmentation",
     "name": "Crack500",
     "short_name": "crack500-seg",
-    "description": "Segmentation packaging of Crack500 from the pavement-crack-detection project, with pixel-level crack masks.",
+    "description": "Crack500 is a pavement crack segmentation dataset with pixel-level crack masks, captured with smartphones around the Temple University campus in Philadelphia, USA.",
     "year": 2016
   },
   "project_context": {
@@ -195,7 +195,7 @@
     "temporal_scope": "Captured around the main campus of Temple University (Philadelphia, PA, USA) around February 2016; introduced in 2016 (ICIP) and released with pixel-level segmentation masks in 2019/2020 (IEEE T-ITS)"
   },
   "quality_assurance": {
-    "annotation_quality": "Pixel-level binary crack masks distributed with the Crack500 release (494 image-mask pairs in the public archive, including 3 pairs with mismatched image and mask dimensions: 20160222_080933, 20160222_165359, and 20160328_151130)",
+    "annotation_quality": "Pixel-level binary crack masks distributed with the Crack500 release (494 image-mask pairs in the public archive)",
     "inter_annotator_agreement": "Not reported",
     "review_status": "Published research dataset"
   },
