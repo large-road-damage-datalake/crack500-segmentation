@@ -146,7 +146,8 @@
         "taxonomy_source": "registry",
         "taxonomy_unresolved": false,
         "mapping_type": "codebook",
-        "mapping_confidence": "high"
+        "mapping_confidence": "high",
+        "description": "Linear fracture in the pavement surface. Used when the source does not distinguish crack types."
       }
     ],
     "damage_types": [

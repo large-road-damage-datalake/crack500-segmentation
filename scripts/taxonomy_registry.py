@@ -15,6 +15,7 @@ REGISTRY_PATH = Path(__file__).with_name('label_taxonomy_registry.json')
 # Fields owned by the registry; dataset metadata must not override them.
 REGISTRY_OWNED_FIELDS = (
     'display_name',
+    'description',
     'damage_family',
     'damage_subtype',
     'role',
@@ -24,10 +25,10 @@ REGISTRY_OWNED_FIELDS = (
 )
 
 LEGACY_MAPPING_TYPES = {'codebook-based': 'codebook'}
+LEGACY_SCHEMA_TYPES = {'image_level_label': 'classification'}
 
 SCHEMA_TYPE_TASKS = {
     'classification': 'classification',
-    'image_level_label': 'classification',
     'bounding_box': 'object_detection',
     'segmentation_mask': 'segmentation',
 }
@@ -85,8 +86,14 @@ def conform_metadata(metadata, registry=None):
     - taxonomy entries not referenced by `annotation_schema` are removed;
     - aliases that name another class (in this dataset or in the registry) are removed,
       so a source label resolves to exactly one canonical class;
-    - taxonomy versions and damage-type summaries follow the registry.
+    - taxonomy versions and damage-type summaries follow the registry;
+    - legacy annotation_schema type names are replaced by canonical ones.
     """
+    if isinstance(metadata, dict):
+        for block in metadata.get('annotation_schema') or []:
+            if isinstance(block, dict) and block.get('type') in LEGACY_SCHEMA_TYPES:
+                block['type'] = LEGACY_SCHEMA_TYPES[block['type']]
+
     taxonomy = metadata.get('class_taxonomy') if isinstance(metadata, dict) else None
     if not isinstance(taxonomy, dict) or not isinstance(taxonomy.get('classes'), list):
         return metadata

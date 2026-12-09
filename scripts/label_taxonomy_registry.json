@@ -28,6 +28,7 @@
     {
       "canonical_name": "crack",
       "display_name": "Crack",
+      "description": "Linear fracture in the pavement surface. Used when the source does not distinguish crack types.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": false,
@@ -68,6 +69,7 @@
     {
       "canonical_name": "crack.alligator",
       "display_name": "Alligator Crack",
+      "description": "Interconnected cracks forming small polygonal pieces like alligator skin, usually from fatigue under repeated wheel loads.",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -97,6 +99,7 @@
     {
       "canonical_name": "crack.longitudinal",
       "display_name": "Longitudinal Crack",
+      "description": "Crack running roughly parallel to the road centreline.",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -133,6 +136,7 @@
     {
       "canonical_name": "crack.transverse",
       "display_name": "Transverse Crack",
+      "description": "Crack running roughly perpendicular to the road centreline.",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -163,6 +167,7 @@
     {
       "canonical_name": "crack.diagonal",
       "display_name": "Diagonal Crack",
+      "description": "Crack running obliquely to the road centreline.",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -191,6 +196,7 @@
     {
       "canonical_name": "crack.block",
       "display_name": "Block Crack",
+      "description": "Interconnected cracks dividing the pavement into roughly rectangular blocks, typically from shrinkage rather than traffic.",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -220,6 +226,7 @@
     {
       "canonical_name": "crack.reflective",
       "display_name": "Reflective Crack",
+      "description": "Crack in an overlay that mirrors a joint or crack in the pavement layer beneath.",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -247,6 +254,7 @@
     {
       "canonical_name": "crack.sealed",
       "display_name": "Sealed Crack",
+      "description": "Crack filled or sealed as a maintenance treatment, still counted as crack distress. Used when the source does not give the crack type.",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
       "is_leaf": false,
@@ -278,6 +286,7 @@
     {
       "canonical_name": "crack.sealed.longitudinal",
       "display_name": "Sealed Longitudinal Crack",
+      "description": "Sealed crack running roughly parallel to the road centreline.",
       "parent_canonical_name": "crack.sealed",
       "hierarchy_level": 3,
       "is_leaf": true,
@@ -309,6 +318,7 @@
     {
       "canonical_name": "crack.sealed.transverse",
       "display_name": "Sealed Transverse Crack",
+      "description": "Sealed crack running roughly perpendicular to the road centreline.",
       "parent_canonical_name": "crack.sealed",
       "hierarchy_level": 3,
       "is_leaf": true,
@@ -341,6 +351,7 @@
     {
       "canonical_name": "crack.sealed.block",
       "display_name": "Sealed Block Crack",
+      "description": "Sealed cracks dividing the pavement into roughly rectangular blocks.",
       "parent_canonical_name": "crack.sealed",
       "hierarchy_level": 3,
       "is_leaf": true,
@@ -372,6 +383,7 @@
     {
       "canonical_name": "crack.sealed.reflective",
       "display_name": "Sealed Reflective Crack",
+      "description": "Sealed crack in an overlay that mirrors a joint or crack beneath.",
       "parent_canonical_name": "crack.sealed",
       "hierarchy_level": 3,
       "is_leaf": true,
@@ -403,6 +415,7 @@
     {
       "canonical_name": "pothole",
       "display_name": "Pothole",
+      "description": "Bowl-shaped hole where pavement material has broken away.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -425,13 +438,13 @@
       "aliases": [
         "pothole",
         "Pothole",
-        "drill_hole",
         "pit"
       ]
     },
     {
       "canonical_name": "repair.general",
       "display_name": "Repair",
+      "description": "Repaired pavement area, such as a patch or repaired crack, when the source does not give the repair type.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": false,
@@ -466,6 +479,7 @@
     {
       "canonical_name": "patch.applied",
       "display_name": "Applied Patch",
+      "description": "Patch laid on top of the existing surface, usually raised with visible edges.",
       "parent_canonical_name": "repair.general",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -494,6 +508,7 @@
     {
       "canonical_name": "patch.inlaid",
       "display_name": "Inlaid Patch",
+      "description": "Patch set flush into the surface after the damaged material was cut out.",
       "parent_canonical_name": "repair.general",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -521,6 +536,7 @@
     {
       "canonical_name": "joint.generic",
       "display_name": "Joint",
+      "description": "Joint between pavement slabs or sections, with no stated condition.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": false,
@@ -548,6 +564,7 @@
     {
       "canonical_name": "joint.open",
       "display_name": "Open Joint",
+      "description": "Joint whose filler is missing or deteriorated, leaving a visible gap.",
       "parent_canonical_name": "joint.generic",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -575,6 +592,7 @@
     {
       "canonical_name": "joint.expansion",
       "display_name": "Expansion Joint",
+      "description": "Expansion joint that lets slabs or a bridge deck move.",
       "parent_canonical_name": "joint.generic",
       "hierarchy_level": 2,
       "is_leaf": true,
@@ -602,6 +620,7 @@
     {
       "canonical_name": "surface.scratch",
       "display_name": "Scratch",
+      "description": "Shallow linear surface marks, for example from dragged objects, without structural cracking.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -626,8 +645,38 @@
       ]
     },
     {
+      "canonical_name": "surface.drill_hole",
+      "display_name": "Drill Hole",
+      "description": "Core-sample hole drilled into the pavement for testing. Man-made, so not counted as pothole damage.",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "surface_distress",
+      "damage_subtype": "drill_hole",
+      "role": "context",
+      "semantic_role": "road_feature",
+      "training_role": "context",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "provisional",
+      "aliases": [
+        "drill_hole",
+        "drill hole",
+        "core hole"
+      ]
+    },
+    {
       "canonical_name": "surface.rutting",
       "display_name": "Rutting",
+      "description": "Longitudinal depression in the wheel paths from permanent deformation of the pavement layers.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -655,13 +704,14 @@
     {
       "canonical_name": "context.road_marking",
       "display_name": "Road Marking",
+      "description": "Painted road markings such as lane lines, crosswalks and arrows.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
-      "is_leaf": true,
+      "is_leaf": false,
       "damage_family": "context_non_damage",
       "damage_subtype": "road_marking",
       "role": "context",
-      "semantic_role": "non_road_context",
+      "semantic_role": "road_feature",
       "training_role": "context",
       "valid_tasks": [
         "classification",
@@ -676,14 +726,45 @@
       "status": "stable",
       "aliases": [
         "road_marking",
-        "Road Marking",
+        "Road Marking"
+      ]
+    },
+    {
+      "canonical_name": "context.road_marking.worn",
+      "display_name": "Worn Road Marking",
+      "description": "Road marking that is faded or worn away, such as crosswalk or lane-line blur.",
+      "parent_canonical_name": "context.road_marking",
+      "hierarchy_level": 2,
+      "is_leaf": true,
+      "damage_family": "context_non_damage",
+      "damage_subtype": "worn_road_marking",
+      "role": "context",
+      "semantic_role": "road_feature",
+      "training_role": "context",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "provisional",
+      "aliases": [
+        "worn road marking",
+        "faded road marking",
         "Crosswalk Blur",
-        "White Line Blur"
+        "White Line Blur",
+        "Pedestrian Crossing Blur",
+        "Lane Line Blur"
       ]
     },
     {
       "canonical_name": "context.road_verge",
       "display_name": "Road Verge",
+      "description": "Area beside the carriageway, such as a shoulder or grass verge.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -711,6 +792,7 @@
     {
       "canonical_name": "context.curb",
       "display_name": "Curb",
+      "description": "Curb (kerb) along the road edge.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -737,6 +819,7 @@
     {
       "canonical_name": "context.cobblestone",
       "display_name": "Cobblestone",
+      "description": "Cobblestone or paver surface, distinct from asphalt or concrete pavement.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -763,6 +846,7 @@
     {
       "canonical_name": "context.vegetation",
       "display_name": "Vegetation",
+      "description": "Plants, grass or weeds, including growth through the pavement.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -789,6 +873,7 @@
     {
       "canonical_name": "context.object_fixed",
       "display_name": "Fixed Object",
+      "description": "Static objects such as poles, posts or bollards.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -810,13 +895,13 @@
       "status": "dataset_specific",
       "aliases": [
         "object_fixed",
-        "Object Fixed",
-        "street waste"
+        "Object Fixed"
       ]
     },
     {
       "canonical_name": "context.object_mobile",
       "display_name": "Mobile Object",
+      "description": "Movable objects such as vehicles, people or bicycles.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -842,8 +927,39 @@
       ]
     },
     {
+      "canonical_name": "context.debris",
+      "display_name": "Debris",
+      "description": "Litter, waste or loose material lying on the road.",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "context_non_damage",
+      "damage_subtype": "debris",
+      "role": "context",
+      "semantic_role": "non_road_context",
+      "training_role": "context",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "provisional",
+      "aliases": [
+        "debris",
+        "litter",
+        "street waste",
+        "Street Waste"
+      ]
+    },
+    {
       "canonical_name": "context.surface_water",
       "display_name": "Puddle",
+      "description": "Standing water or puddles on the road surface.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -871,6 +987,7 @@
     {
       "canonical_name": "context.surface_water_drain",
       "display_name": "Surface Water Drain",
+      "description": "Drainage inlet, gully or grate.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -898,6 +1015,7 @@
     {
       "canonical_name": "context.street_inventory",
       "display_name": "Street Inventory",
+      "description": "Street furniture and installations, when the source does not separate their types.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -925,6 +1043,7 @@
     {
       "canonical_name": "context.speed_bump",
       "display_name": "Speed Bump",
+      "description": "Raised traffic-calming hump across the road.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -952,6 +1071,7 @@
     {
       "canonical_name": "context.manhole",
       "display_name": "Manhole",
+      "description": "Manhole or utility access cover set in the road surface.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -982,6 +1102,7 @@
     {
       "canonical_name": "class.negative",
       "display_name": "Negative",
+      "description": "Image-level class for images with no target damage.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -1005,14 +1126,13 @@
         "normal",
         "intact",
         "healthy",
-        "background",
-        "intact_road",
-        "void"
+        "intact_road"
       ]
     },
     {
       "canonical_name": "background",
       "display_name": "Background",
+      "description": "Segmentation pixels with no annotated damage or object.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -1022,11 +1142,9 @@
       "semantic_role": "none",
       "training_role": "background",
       "valid_tasks": [
-        "object_detection",
         "segmentation"
       ],
       "supports_instance_geometry": [
-        "bbox",
         "mask"
       ],
       "status": "stable",
@@ -1038,6 +1156,7 @@
     {
       "canonical_name": "class.ignore",
       "display_name": "Ignore",
+      "description": "Regions excluded from training and evaluation, such as void or unannotated areas.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -1065,6 +1184,7 @@
     {
       "canonical_name": "class.unlabeled",
       "display_name": "Unlabeled",
+      "description": "Annotated region whose class the source does not specify.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -1092,6 +1212,7 @@
     {
       "canonical_name": "class.unknown",
       "display_name": "Unknown",
+      "description": "Source label that could not be mapped to a canonical class.",
       "parent_canonical_name": null,
       "hierarchy_level": 1,
       "is_leaf": true,
@@ -1169,13 +1290,13 @@
           "mapping_confidence": "high"
         },
         "D43": {
-          "canonical_name": "context.road_marking",
+          "canonical_name": "context.road_marking.worn",
           "description": "Crosswalk blur",
           "mapping_review_status": "reviewed",
           "mapping_confidence": "high"
         },
         "D44": {
-          "canonical_name": "context.road_marking",
+          "canonical_name": "context.road_marking.worn",
           "description": "White line blur",
           "mapping_review_status": "reviewed",
           "mapping_confidence": "high"
@@ -1223,13 +1344,13 @@
           "mapping_confidence": "high"
         },
         "D50": {
-          "canonical_name": "context.road_marking",
+          "canonical_name": "context.road_marking.worn",
           "description": "Pedestrian crossing blurs",
           "mapping_review_status": "reviewed",
           "mapping_confidence": "high"
         },
         "D60": {
-          "canonical_name": "context.road_marking",
+          "canonical_name": "context.road_marking.worn",
           "description": "Lane line blurs",
           "mapping_review_status": "reviewed",
           "mapping_confidence": "high"

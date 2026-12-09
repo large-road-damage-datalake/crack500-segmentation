@@ -455,11 +455,11 @@ def _normalize_metadata_for_package(package_dir):
         metadata = json.load(f)
 
     before_taxonomy = json.dumps(
-        [metadata.get("class_taxonomy"), metadata.get("project_context")], sort_keys=True
+        [metadata.get(key) for key in ("class_taxonomy", "project_context", "annotation_schema")], sort_keys=True
     )
     conform_metadata(metadata)
     changed = before_taxonomy != json.dumps(
-        [metadata.get("class_taxonomy"), metadata.get("project_context")], sort_keys=True
+        [metadata.get(key) for key in ("class_taxonomy", "project_context", "annotation_schema")], sort_keys=True
     )
     geo = metadata.get("geographic_coverage", {}) or {}
     countries = geo.get("countries", []) if isinstance(geo, dict) else []
