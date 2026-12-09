@@ -15,7 +15,6 @@
     "unknown_to_background_allowed": false,
     "code_labels_global_inference_allowed": false,
     "require_dataset_scoped_codebooks": true,
-    "dataset_codebooks_location": "Use per-dataset config label_codebook; do not add dataset-specific code mappings into this default registry.",
     "preserve_raw_source_labels": true
   },
   "mapping_quality_levels": [
@@ -37,15 +36,34 @@
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "attributes_schema": {
-        "treatment_state": ["sealed", "unsealed"],
-        "location_qualifier": ["lane", "shoulder"],
-        "severity": ["minor", "moderate", "severe"]
+        "location_qualifier": [
+          "lane",
+          "shoulder"
+        ],
+        "severity": [
+          "minor",
+          "moderate",
+          "severe"
+        ]
       },
       "status": "stable",
-      "aliases": ["crack", "cracked", "Crack"]
+      "aliases": [
+        "crack",
+        "cracked",
+        "Crack",
+        "line"
+      ]
     },
     {
       "canonical_name": "crack.alligator",
@@ -58,10 +76,23 @@
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["alligator", "Alligator crack", "Aligator Crack", "alligator crack"]
+      "aliases": [
+        "alligator",
+        "Alligator crack",
+        "Aligator Crack",
+        "alligator crack"
+      ]
     },
     {
       "canonical_name": "crack.longitudinal",
@@ -74,11 +105,21 @@
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "attributes_schema": {
-        "treatment_state": ["sealed", "unsealed"],
-        "location_qualifier": ["lane", "shoulder"]
+        "location_qualifier": [
+          "lane",
+          "shoulder"
+        ]
       },
       "status": "stable",
       "aliases": [
@@ -86,8 +127,7 @@
         "Longitudinal crack",
         "Longitudinal Crack",
         "Lane Longitudinal Crack",
-        "longitudinal crack",
-        "Sealed Longitudinal Crack"
+        "longitudinal crack"
       ]
     },
     {
@@ -101,20 +141,23 @@
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
-      "attributes_schema": {
-        "treatment_state": ["sealed", "unsealed"]
-      },
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
       "aliases": [
         "transverse",
         "Transverse crack",
         "Transverse Crack",
         "Transvers Crack",
-        "transverse crack",
-        "Sealed Transvers Cracks",
-        "Sealed Transverse Crack"
+        "transverse crack"
       ]
     },
     {
@@ -128,10 +171,22 @@
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["Oblique crack", "oblique crack", "diagonal crack"]
+      "aliases": [
+        "Oblique crack",
+        "oblique crack",
+        "diagonal crack"
+      ]
     },
     {
       "canonical_name": "crack.block",
@@ -144,13 +199,23 @@
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
-      "attributes_schema": {
-        "treatment_state": ["sealed", "unsealed"]
-      },
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["Block crack", "Block Crack", "block crack", "Sealed Block Crack"]
+      "aliases": [
+        "Block crack",
+        "Block Crack",
+        "block crack",
+        "block"
+      ]
     },
     {
       "canonical_name": "crack.reflective",
@@ -163,32 +228,177 @@
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
-      "attributes_schema": {
-        "treatment_state": ["sealed", "unsealed"]
-      },
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["Reflective Crack", "reflective crack", "Sealed Reflective Crack"]
+      "aliases": [
+        "Reflective Crack",
+        "reflective crack"
+      ]
     },
     {
       "canonical_name": "crack.sealed",
       "display_name": "Sealed Crack",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
-      "is_leaf": true,
+      "is_leaf": false,
       "damage_family": "crack",
       "damage_subtype": "sealed",
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "resolved_attributes": {
         "treatment_state": "sealed"
       },
       "status": "provisional",
-      "aliases": ["sealed", "sealed_crack", "sealed crack"]
+      "aliases": [
+        "sealed",
+        "sealed_crack",
+        "sealed crack"
+      ]
+    },
+    {
+      "canonical_name": "crack.sealed.longitudinal",
+      "display_name": "Sealed Longitudinal Crack",
+      "parent_canonical_name": "crack.sealed",
+      "hierarchy_level": 3,
+      "is_leaf": true,
+      "damage_family": "crack",
+      "damage_subtype": "sealed_longitudinal",
+      "role": "damage_target",
+      "semantic_role": "damage",
+      "training_role": "target",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "resolved_attributes": {
+        "treatment_state": "sealed"
+      },
+      "status": "provisional",
+      "aliases": [
+        "Sealed Longitudinal Crack",
+        "sealed longitudinal crack",
+        "sealed_longitudinal_crack"
+      ]
+    },
+    {
+      "canonical_name": "crack.sealed.transverse",
+      "display_name": "Sealed Transverse Crack",
+      "parent_canonical_name": "crack.sealed",
+      "hierarchy_level": 3,
+      "is_leaf": true,
+      "damage_family": "crack",
+      "damage_subtype": "sealed_transverse",
+      "role": "damage_target",
+      "semantic_role": "damage",
+      "training_role": "target",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "resolved_attributes": {
+        "treatment_state": "sealed"
+      },
+      "status": "provisional",
+      "aliases": [
+        "Sealed Transverse Crack",
+        "sealed transverse crack",
+        "sealed_transverse_crack",
+        "Sealed Transvers Cracks"
+      ]
+    },
+    {
+      "canonical_name": "crack.sealed.block",
+      "display_name": "Sealed Block Crack",
+      "parent_canonical_name": "crack.sealed",
+      "hierarchy_level": 3,
+      "is_leaf": true,
+      "damage_family": "crack",
+      "damage_subtype": "sealed_block",
+      "role": "damage_target",
+      "semantic_role": "damage",
+      "training_role": "target",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "resolved_attributes": {
+        "treatment_state": "sealed"
+      },
+      "status": "provisional",
+      "aliases": [
+        "Sealed Block Crack",
+        "sealed block crack",
+        "sealed_block_crack"
+      ]
+    },
+    {
+      "canonical_name": "crack.sealed.reflective",
+      "display_name": "Sealed Reflective Crack",
+      "parent_canonical_name": "crack.sealed",
+      "hierarchy_level": 3,
+      "is_leaf": true,
+      "damage_family": "crack",
+      "damage_subtype": "sealed_reflective",
+      "role": "damage_target",
+      "semantic_role": "damage",
+      "training_role": "target",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "resolved_attributes": {
+        "treatment_state": "sealed"
+      },
+      "status": "provisional",
+      "aliases": [
+        "Sealed Reflective Crack",
+        "sealed reflective crack",
+        "sealed_reflective_crack"
+      ]
     },
     {
       "canonical_name": "pothole",
@@ -201,10 +411,23 @@
       "role": "damage_target",
       "semantic_role": "damage",
       "training_role": "target",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["pothole", "Pothole"]
+      "aliases": [
+        "pothole",
+        "Pothole",
+        "drill_hole",
+        "pit"
+      ]
     },
     {
       "canonical_name": "repair.general",
@@ -217,10 +440,28 @@
       "role": "repair",
       "semantic_role": "repair",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["Repair", "repair"]
+      "aliases": [
+        "Repair",
+        "repair",
+        "Patch",
+        "Longitudinal Patch",
+        "Transverse Patch",
+        "patched crack",
+        "patched pothole",
+        "patched alligator crack",
+        "clay-patched crack"
+      ]
     },
     {
       "canonical_name": "patch.applied",
@@ -233,10 +474,22 @@
       "role": "repair",
       "semantic_role": "repair",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["applied_patch"]
+      "aliases": [
+        "applied_patch",
+        "Applied",
+        "Applied Patch"
+      ]
     },
     {
       "canonical_name": "patch.inlaid",
@@ -249,10 +502,21 @@
       "role": "repair",
       "semantic_role": "repair",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["inlaid_patch"]
+      "aliases": [
+        "inlaid_patch",
+        "Inlaid"
+      ]
     },
     {
       "canonical_name": "joint.generic",
@@ -265,10 +529,21 @@
       "role": "context",
       "semantic_role": "road_feature",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "provisional",
-      "aliases": ["joint"]
+      "aliases": [
+        "joint",
+        "Generic"
+      ]
     },
     {
       "canonical_name": "joint.open",
@@ -281,10 +556,21 @@
       "role": "context",
       "semantic_role": "road_feature",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "provisional",
-      "aliases": ["open_joint"]
+      "aliases": [
+        "open_joint",
+        "Open"
+      ]
     },
     {
       "canonical_name": "joint.expansion",
@@ -297,10 +583,21 @@
       "role": "context",
       "semantic_role": "road_feature",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "provisional",
-      "aliases": ["expansion_joint"]
+      "aliases": [
+        "expansion_joint",
+        "Expansion"
+      ]
     },
     {
       "canonical_name": "surface.scratch",
@@ -313,10 +610,47 @@
       "role": "context",
       "semantic_role": "road_feature",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "provisional",
-      "aliases": ["scratch"]
+      "aliases": [
+        "scratch"
+      ]
+    },
+    {
+      "canonical_name": "surface.rutting",
+      "display_name": "Rutting",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "surface_distress",
+      "damage_subtype": "rutting",
+      "role": "damage_target",
+      "semantic_role": "damage",
+      "training_role": "target",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "dataset_specific",
+      "aliases": [
+        "rutting",
+        "Rutting"
+      ]
     },
     {
       "canonical_name": "context.road_marking",
@@ -329,10 +663,23 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["road_marking"]
+      "aliases": [
+        "road_marking",
+        "Road Marking",
+        "Crosswalk Blur",
+        "White Line Blur"
+      ]
     },
     {
       "canonical_name": "context.road_verge",
@@ -345,10 +692,21 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["road_verge"]
+      "aliases": [
+        "road_verge",
+        "Road Verge"
+      ]
     },
     {
       "canonical_name": "context.curb",
@@ -361,10 +719,20 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["curb"]
+      "aliases": [
+        "curb"
+      ]
     },
     {
       "canonical_name": "context.cobblestone",
@@ -377,10 +745,20 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["cobblestone"]
+      "aliases": [
+        "cobblestone"
+      ]
     },
     {
       "canonical_name": "context.vegetation",
@@ -393,10 +771,20 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["vegetation"]
+      "aliases": [
+        "vegetation"
+      ]
     },
     {
       "canonical_name": "context.object_fixed",
@@ -409,10 +797,22 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "dataset_specific",
-      "aliases": ["object_fixed"]
+      "aliases": [
+        "object_fixed",
+        "Object Fixed",
+        "street waste"
+      ]
     },
     {
       "canonical_name": "context.object_mobile",
@@ -425,10 +825,48 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "dataset_specific",
-      "aliases": ["object_mobile"]
+      "aliases": [
+        "object_mobile",
+        "Object Mobile"
+      ]
+    },
+    {
+      "canonical_name": "context.surface_water",
+      "display_name": "Puddle",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "context_non_damage",
+      "damage_subtype": "surface_water",
+      "role": "context",
+      "semantic_role": "road_feature",
+      "training_role": "context",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "stable",
+      "aliases": [
+        "puddle",
+        "Puddle"
+      ]
     },
     {
       "canonical_name": "context.surface_water_drain",
@@ -441,10 +879,21 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "dataset_specific",
-      "aliases": ["surface_water_drain"]
+      "aliases": [
+        "surface_water_drain",
+        "Surface Water Drain"
+      ]
     },
     {
       "canonical_name": "context.street_inventory",
@@ -457,10 +906,78 @@
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "dataset_specific",
-      "aliases": ["street_inventory", "Street Inventory", "manhole cover", "Manhole Cover", "manhole_cover"]
+      "aliases": [
+        "street_inventory",
+        "Street Inventory"
+      ]
+    },
+    {
+      "canonical_name": "context.speed_bump",
+      "display_name": "Speed Bump",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "context_non_damage",
+      "damage_subtype": "speed_bump",
+      "role": "context",
+      "semantic_role": "road_feature",
+      "training_role": "context",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "stable",
+      "aliases": [
+        "speed bump",
+        "Speed Bump"
+      ]
+    },
+    {
+      "canonical_name": "context.manhole",
+      "display_name": "Manhole",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "context_non_damage",
+      "damage_subtype": "manhole",
+      "role": "context",
+      "semantic_role": "road_feature",
+      "training_role": "context",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
+      "status": "dataset_specific",
+      "aliases": [
+        "manhole",
+        "Manhole",
+        "manhole cover",
+        "Manhole Cover",
+        "manhole_cover"
+      ]
     },
     {
       "canonical_name": "class.negative",
@@ -473,11 +990,25 @@
       "role": "negative",
       "semantic_role": "absence",
       "training_role": "negative",
-      "valid_tasks": ["classification"],
-      "supports_instance_geometry": ["image_level"],
+      "valid_tasks": [
+        "classification"
+      ],
+      "supports_instance_geometry": [
+        "image_level"
+      ],
       "task_notes": "Used as absence-of-target class rather than a physical road entity.",
       "status": "stable",
-      "aliases": ["non-cracked", "non cracked", "negative", "normal", "intact", "healthy"]
+      "aliases": [
+        "non-cracked",
+        "non cracked",
+        "negative",
+        "normal",
+        "intact",
+        "healthy",
+        "background",
+        "intact_road",
+        "void"
+      ]
     },
     {
       "canonical_name": "background",
@@ -490,10 +1021,19 @@
       "role": "background",
       "semantic_role": "none",
       "training_role": "background",
-      "valid_tasks": ["object_detection", "segmentation"],
-      "supports_instance_geometry": ["bbox", "mask"],
+      "valid_tasks": [
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["background", "bg"]
+      "aliases": [
+        "background",
+        "bg"
+      ]
     },
     {
       "canonical_name": "class.ignore",
@@ -506,10 +1046,21 @@
       "role": "ignore",
       "semantic_role": "none",
       "training_role": "ignore",
-      "valid_tasks": ["object_detection", "segmentation"],
-      "supports_instance_geometry": ["bbox", "mask"],
+      "valid_tasks": [
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "bbox",
+        "mask"
+      ],
       "status": "stable",
-      "aliases": ["ignore", "void", "dont care", "do not care"]
+      "aliases": [
+        "ignore",
+        "void",
+        "dont care",
+        "do not care"
+      ]
     },
     {
       "canonical_name": "class.unlabeled",
@@ -522,10 +1073,21 @@
       "role": "ignore",
       "semantic_role": "unknown",
       "training_role": "ignore",
-      "valid_tasks": ["object_detection", "segmentation"],
-      "supports_instance_geometry": ["bbox", "mask"],
+      "valid_tasks": [
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "bbox",
+        "mask"
+      ],
       "status": "provisional",
-      "aliases": ["unlabeled", "unlabelled", "missing annotation", "not labeled"]
+      "aliases": [
+        "unlabeled",
+        "unlabelled",
+        "missing annotation",
+        "not labeled"
+      ]
     },
     {
       "canonical_name": "class.unknown",
@@ -538,53 +1100,25 @@
       "role": "unknown",
       "semantic_role": "unknown",
       "training_role": "ignore",
-      "valid_tasks": ["classification", "object_detection", "segmentation"],
-      "supports_instance_geometry": ["image_level", "bbox", "mask"],
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "provisional",
-      "aliases": ["unknown", "other", "miscellaneous"]
+      "aliases": [
+        "unknown",
+        "other",
+        "miscellaneous"
+      ]
     }
   ],
   "mapping_overrides": [
-    {
-      "source_label": "Sealed Longitudinal Crack",
-      "canonical_name": "crack.longitudinal",
-      "resolved_attributes": {
-        "treatment_state": "sealed"
-      },
-      "mapping_type": "normalized",
-      "mapping_confidence": "high",
-      "source_dataset_id": "*"
-    },
-    {
-      "source_label": "Sealed Reflective Crack",
-      "canonical_name": "crack.reflective",
-      "resolved_attributes": {
-        "treatment_state": "sealed"
-      },
-      "mapping_type": "normalized",
-      "mapping_confidence": "high",
-      "source_dataset_id": "*"
-    },
-    {
-      "source_label": "Sealed Block Crack",
-      "canonical_name": "crack.block",
-      "resolved_attributes": {
-        "treatment_state": "sealed"
-      },
-      "mapping_type": "normalized",
-      "mapping_confidence": "high",
-      "source_dataset_id": "*"
-    },
-    {
-      "source_label": "Sealed Transvers Cracks",
-      "canonical_name": "crack.transverse",
-      "resolved_attributes": {
-        "treatment_state": "sealed"
-      },
-      "mapping_type": "normalized",
-      "mapping_confidence": "high",
-      "source_dataset_id": "*"
-    },
     {
       "source_label": "Oblique crack",
       "canonical_name": "crack.diagonal",
@@ -592,5 +1126,133 @@
       "mapping_confidence": "high",
       "source_dataset_id": "*"
     }
-  ]
+  ],
+  "dataset_codebooks": {
+    "rdd2022-object-detection": {
+      "mapping_source": "RDD2022 official class definitions",
+      "mapping_review_status": "reviewed",
+      "mappings": {
+        "D00": {
+          "canonical_name": "crack.longitudinal",
+          "description": "Longitudinal Crack",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D01": {
+          "canonical_name": "crack.longitudinal",
+          "description": "Longitudinal Crack (variant)",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D10": {
+          "canonical_name": "crack.transverse",
+          "description": "Transverse Crack",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D11": {
+          "canonical_name": "crack.transverse",
+          "description": "Transverse Crack (variant)",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D20": {
+          "canonical_name": "crack.alligator",
+          "description": "Alligator Crack",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D40": {
+          "canonical_name": "pothole",
+          "description": "Pothole",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D43": {
+          "canonical_name": "context.road_marking",
+          "description": "Crosswalk blur",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D44": {
+          "canonical_name": "context.road_marking",
+          "description": "White line blur",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D50": {
+          "canonical_name": "context.manhole",
+          "description": "Manhole Cover",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        }
+      }
+    },
+    "n-rdd2024-object-detection": {
+      "mapping_source": "N-RDD2024 official class definitions",
+      "mapping_review_status": "reviewed",
+      "mappings": {
+        "D00": {
+          "canonical_name": "crack.longitudinal",
+          "description": "Longitudinal cracks",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D10": {
+          "canonical_name": "crack.transverse",
+          "description": "Transverse cracks",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D20": {
+          "canonical_name": "crack.alligator",
+          "description": "Alligator cracks",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D30": {
+          "canonical_name": "repair.general",
+          "description": "Repaired cracks",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D40": {
+          "canonical_name": "pothole",
+          "description": "Potholes",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D50": {
+          "canonical_name": "context.road_marking",
+          "description": "Pedestrian crossing blurs",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D60": {
+          "canonical_name": "context.road_marking",
+          "description": "Lane line blurs",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D70": {
+          "canonical_name": "context.manhole",
+          "description": "Manhole covers",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D80": {
+          "canonical_name": "patch.applied",
+          "description": "Patchy road sections",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        },
+        "D90": {
+          "canonical_name": "surface.rutting",
+          "description": "Rutting",
+          "mapping_review_status": "reviewed",
+          "mapping_confidence": "high"
+        }
+      }
+    }
+  }
 }

@@ -9,6 +9,8 @@ import re
 import shutil
 from collections import defaultdict
 
+from taxonomy_registry import conform_metadata, validate_metadata
+
 
 REQUIRED_FILES = [
     "METADATA.json",
@@ -92,7 +94,7 @@ _ROLE_TO_TRAINING_ROLE = {
     "code_legacy": "ignore",
 }
 
-_ALLOWED_MAPPING_TYPES = {"exact", "normalized", "inferred", "codebook", "codebook-based", "lossy"}
+_ALLOWED_MAPPING_TYPES = {"exact", "normalized", "inferred", "codebook", "lossy"}
 _ALLOWED_MAPPING_CONFIDENCE = {"high", "medium", "low"}
 _ALLOWED_MAPPING_STATUS = {"draft", "verified", "deprecated"}
 
@@ -326,35 +328,6 @@ def _validate_class_taxonomy_semantics(metadata):
     return issues
 
 
-def _is_negative_class_label(name):
-    token = _normalized_label(name)
-    negative_keys = (
-        "non",
-        "nocrack",
-        "negative",
-        "normal",
-        "background",
-        "bg",
-        "intact",
-        "healthy",
-    )
-    return any(key in token for key in negative_keys)
-
-
-def _classification_positive_count(class_distribution):
-    if not isinstance(class_distribution, dict):
-        return 0
-
-    total = 0
-    for class_name, count in class_distribution.items():
-        norm = _normalized_label(class_name)
-        if _is_negative_class_label(class_name):
-            continue
-        if any(key in norm for key in ("crack", "damage", "defect", "distress", "pothole")):
-            total += int(count or 0)
-    return total
-
-
 def _normalize_resolution_text(raw_text):
     text = str(raw_text or "").strip()
     lower = text.lower()
@@ -481,9 +454,13 @@ def _normalize_metadata_for_package(package_dir):
     with open(metadata_path, "r", encoding="utf-8-sig") as f:
         metadata = json.load(f)
 
-    changed = False
-    project = metadata.get("project_context", {}) or {}
-    stats = metadata.get("statistics", {}) or {}
+    before_taxonomy = json.dumps(
+        [metadata.get("class_taxonomy"), metadata.get("project_context")], sort_keys=True
+    )
+    conform_metadata(metadata)
+    changed = before_taxonomy != json.dumps(
+        [metadata.get("class_taxonomy"), metadata.get("project_context")], sort_keys=True
+    )
     geo = metadata.get("geographic_coverage", {}) or {}
     countries = geo.get("countries", []) if isinstance(geo, dict) else []
 
@@ -549,33 +526,6 @@ def _normalize_metadata_for_package(package_dir):
 
         metadata["imaging_setup"] = imaging
 
-    # For single-country classification datasets, country totals should track
-    # positive/cracked samples, not all images.
-    task = str(project.get("task", "") or "").strip().lower()
-    if task == "classification" and isinstance(countries, list) and len(countries) == 1:
-        class_distribution = stats.get("class_distribution", {}) or {}
-        positive_count = _classification_positive_count(class_distribution)
-        if positive_count > 0:
-            country = dict(countries[0] or {})
-            if int(country.get("image_count", 0) or 0) != positive_count:
-                country["image_count"] = positive_count
-                changed = True
-            if int(country.get("annotated_image_count", 0) or 0) != positive_count:
-                country["annotated_image_count"] = positive_count
-                changed = True
-
-            expected_cov = round(
-                int(country.get("annotated_image_count", positive_count) or positive_count)
-                / max(1, int(country.get("image_count", positive_count) or positive_count)),
-                4,
-            )
-            if float(country.get("annotation_coverage", -1)) != expected_cov:
-                country["annotation_coverage"] = expected_cov
-                changed = True
-
-            geo["countries"] = [country]
-            metadata["geographic_coverage"] = geo
-
     # For single-country datasets, remove country drilldown artifacts.
     if isinstance(countries, list) and len(countries) <= 1:
         country_views_stats = os.path.join(package_dir, "stats", "country_views.json")
@@ -625,6 +575,7 @@ def validate_dataset_package(package_dir):
                 if val is None or val == "" or val == []:
                     missing_fields.append(field)
             missing_fields.extend(_validate_class_taxonomy_semantics(metadata))
+            missing_fields.extend(f"taxonomy registry: {issue}" for issue in validate_metadata(metadata))
         except Exception as e:
             missing_fields.append(f"METADATA.json parse error: {e}")
     else:

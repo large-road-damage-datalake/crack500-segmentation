@@ -23,20 +23,74 @@ def _new_stats_base(num_images=0):
         "class_area_sum_per_image": [],
         "image_paths": [],
         "bbox_shapes_by_class": defaultdict(list),
+        # False when a split has no annotation source (e.g. unlabeled test split).
+        "annotated": True,
+        "diagnostics": defaultdict(int),
     }
 
 
+def _exif_orientation(file_path):
+    """EXIF orientation tag (1 when absent or unreadable)."""
+    if not file_path.lower().endswith((".jpg", ".jpeg", ".tif", ".tiff")):
+        return 1
+    try:
+        from PIL import Image
+
+        with Image.open(file_path) as img:
+            return int(img.getexif().get(0x0112, 1) or 1)
+    except Exception:
+        return 1
+
+
+def get_oriented_image_size(file_path):
+    """
+    Return (width, height) as displayed, i.e. after applying EXIF rotation.
+    Annotation tools draw boxes in the displayed frame, so detection statistics
+    must be normalized by this size rather than the stored pixel grid.
+    """
+    size = get_image_size(file_path)
+    if size and _exif_orientation(file_path) in (5, 6, 7, 8):
+        return (size[1], size[0])
+    return size
+
+
+def _has_annotation_source(annotations_root):
+    """True when an annotation path was configured; warns if it does not exist."""
+    if not annotations_root:
+        return False
+    if os.path.isdir(annotations_root):
+        return True
+    print(f"WARNING: annotations path not found, split treated as unannotated: {annotations_root}")
+    return False
+
+
+def _list_stems(directory, extension):
+    return {
+        os.path.splitext(name)[0]
+        for name in os.listdir(directory)
+        if name.lower().endswith(extension)
+    }
+
+
+def _clip_interval(lo, hi, limit):
+    return max(0.0, min(lo, limit)), max(0.0, min(hi, limit))
+
+
 def get_image_size(file_path):
-    """Return (width, height) for PNG/JPEG using standard library only."""
+    """Return (width, height) for PNG/JPEG/BMP using standard library, with PIL fallback."""
     try:
         with open(file_path, "rb") as f:
-            head = f.read(24)
-            if len(head) != 24:
+            head = f.read(26)
+            if len(head) < 24:
                 return None
 
             if head.startswith(b"\x89PNG\r\n\x1a\n"):
                 f.seek(16)
                 return struct.unpack(">II", f.read(8))
+
+            if head.startswith(b"BM") and len(head) >= 26:
+                w, h = struct.unpack("<ii", head[18:26])
+                return (abs(w), abs(h))
 
             if head.startswith(b"\xff\xd8"):
                 f.seek(0)
@@ -55,9 +109,15 @@ def get_image_size(file_path):
                 h, w = struct.unpack(">HH", f.read(4))
                 return (w, h)
     except Exception:
-        return None
+        pass
 
-    return None
+    try:
+        from PIL import Image
+
+        with Image.open(file_path) as img:
+            return img.size
+    except Exception:
+        return None
 
 
 def _collect_images(images_root):
@@ -201,14 +261,14 @@ def _infer_binary_foreground_values(unique_values, unique_counts, class_map):
             if parsed is not None:
                 mapped_values.add(parsed)
 
-    if len(mapped_values) == 1:
-        only_mapped = next(iter(mapped_values))
-        if only_mapped == minority_val:
-            return {minority_val}
-        if only_mapped == majority_val and minority_ratio <= 0.45:
-            return {minority_val}
-
     single_label = _single_mask_label(class_map)
+    if single_label is not None:
+        # A config naming exactly one of the two values fixes the polarity;
+        # pixel share cannot, because damage may cover most of a frame.
+        declared = mapped_values & {minority_val, majority_val}
+        if len(declared) == 1:
+            return declared
+
     if minority_ratio <= 0.45 and (not class_map or single_label is not None):
         return {minority_val}
 
@@ -260,7 +320,7 @@ def _build_class_masks_from_grayscale(base, class_map, class_exclude):
 
 def _connected_components_with_stats(binary_mask):
     """
-    Return connected component stats for a binary mask.
+    Return 8-connected component stats for a binary mask using horizontal run-length union-find.
     Each component is a tuple: (min_x, min_y, max_x, max_y, area_px).
     """
     try:
@@ -272,54 +332,77 @@ def _connected_components_with_stats(binary_mask):
         return []
 
     mask = np.asarray(binary_mask, dtype=bool)
-    if mask.ndim != 2:
+    if mask.ndim != 2 or mask.size == 0 or not np.any(mask):
         return []
 
-    h, w = mask.shape
-    if h <= 0 or w <= 0:
+    u8 = mask.view(np.uint8)
+    padded = np.pad(u8, ((0, 0), (1, 1)), mode="constant")
+    diff = np.diff(padded.astype(np.int8), axis=1)
+    ry, rx_start = np.nonzero(diff == 1)
+    _, rx_end_excl = np.nonzero(diff == -1)
+    rx_end = rx_end_excl - 1
+    n_runs = len(ry)
+    if n_runs == 0:
         return []
 
-    visited = np.zeros_like(mask, dtype=bool)
-    ys, xs = np.where(mask)
-    components = []
+    ry_l = ry.tolist()
+    xs_l = rx_start.tolist()
+    xe_l = rx_end.tolist()
+    parent = list(range(n_runs))
 
-    for y0, x0 in zip(ys.tolist(), xs.tolist()):
-        if visited[y0, x0]:
+    def _find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    row_breaks = [0]
+    for i in range(1, n_runs):
+        if ry_l[i] != ry_l[i - 1]:
+            row_breaks.append(i)
+    row_breaks.append(n_runs)
+
+    for r_idx in range(1, len(row_breaks) - 1):
+        s_curr, e_curr = row_breaks[r_idx], row_breaks[r_idx + 1]
+        s_prev, e_prev = row_breaks[r_idx - 1], row_breaks[r_idx]
+        if ry_l[s_curr] != ry_l[s_prev] + 1:
             continue
+        p = s_prev
+        for c in range(s_curr, e_curr):
+            c_xs, c_xe = xs_l[c], xe_l[c]
+            while p < e_prev and xe_l[p] + 1 < c_xs:
+                p += 1
+            q = p
+            while q < e_prev and xs_l[q] <= c_xe + 1:
+                rc, rq = _find(c), _find(q)
+                if rc != rq:
+                    if rc < rq:
+                        parent[rq] = rc
+                    else:
+                        parent[rc] = rq
+                q += 1
 
-        stack = [(y0, x0)]
-        visited[y0, x0] = True
+    comp_map = {}
+    for i in range(n_runs):
+        root = _find(i)
+        y = ry_l[i]
+        x0, x1 = xs_l[i], xe_l[i]
+        w = x1 - x0 + 1
+        if root not in comp_map:
+            comp_map[root] = [x0, y, x1, y, w]
+        else:
+            st = comp_map[root]
+            if x0 < st[0]:
+                st[0] = x0
+            if y < st[1]:
+                st[1] = y
+            if x1 > st[2]:
+                st[2] = x1
+            if y > st[3]:
+                st[3] = y
+            st[4] += w
 
-        min_x = max_x = x0
-        min_y = max_y = y0
-        area_px = 0
-
-        while stack:
-            y, x = stack.pop()
-            area_px += 1
-
-            if x < min_x:
-                min_x = x
-            if x > max_x:
-                max_x = x
-            if y < min_y:
-                min_y = y
-            if y > max_y:
-                max_y = y
-
-            for ny in (y - 1, y, y + 1):
-                if ny < 0 or ny >= h:
-                    continue
-                for nx in (x - 1, x, x + 1):
-                    if nx < 0 or nx >= w or (nx == x and ny == y):
-                        continue
-                    if mask[ny, nx] and not visited[ny, nx]:
-                        visited[ny, nx] = True
-                        stack.append((ny, nx))
-
-        components.append((min_x, min_y, max_x, max_y, area_px))
-
-    return components
+    return [tuple(v) for v in comp_map.values()]
 
 
 def _single_component_with_stats(binary_mask):
@@ -369,16 +452,12 @@ def load_coco_stats(annotations_path, images_root):
 
         image_files = _collect_images(images_root)
         stats = _new_stats_base(num_images=len(image_files))
+        stats["annotated"] = False
         for img_path in image_files:
             res = get_image_size(img_path)
             if res:
                 stats["image_resolution"]["widths"].append(res[0])
                 stats["image_resolution"]["heights"].append(res[1])
-            stats["objects_per_image"].append(0)
-            stats["class_sets_per_image"].append([])
-            stats["class_counts_per_image"].append({})
-            stats["class_area_sum_per_image"].append({})
-            stats["image_paths"].append(img_path)
         return stats
 
     try:
@@ -459,27 +538,39 @@ def load_yolo_stats(images_root, annotations_root=None, class_map=None, class_ex
     class_exclude = set(class_exclude or [])
     image_files = _collect_images(images_root)
     stats = _new_stats_base(num_images=len(image_files))
+    diagnostics = stats["diagnostics"]
+
+    has_labels = _has_annotation_source(annotations_root)
+    stats["annotated"] = has_labels
+    if has_labels:
+        label_stems = _list_stems(annotations_root, ".txt")
+        image_stems = {os.path.splitext(os.path.basename(p))[0] for p in image_files}
+        diagnostics["annotation_files_without_image"] = len(label_stems - image_stems)
+        diagnostics["images_without_annotation_file"] = len(image_stems - label_stems)
 
     for img_path in image_files:
-        res = get_image_size(img_path)
+        iw, ih = 0, 0
+        res = get_oriented_image_size(img_path)
         if res:
             iw, ih = res
             stats["image_resolution"]["widths"].append(iw)
             stats["image_resolution"]["heights"].append(ih)
 
+        if not has_labels:
+            continue
+
         basename = os.path.splitext(os.path.basename(img_path))[0]
-        label_path = None
-        if annotations_root and os.path.isdir(annotations_root):
-            label_path = os.path.join(annotations_root, basename + ".txt")
+        label_path = os.path.join(annotations_root, basename + ".txt")
 
         count = 0
         class_set = set()
         class_count_map = defaultdict(int)
         class_area_sum_map = defaultdict(float)
-        if label_path and os.path.exists(label_path):
+        if os.path.exists(label_path):
             with open(label_path, "r", encoding="utf-8") as f:
                 lines = f.readlines()
 
+            seen_lines = set()
             for line in lines:
                 parts = line.strip().split()
                 if len(parts) < 5:
@@ -487,6 +578,12 @@ def load_yolo_stats(images_root, annotations_root=None, class_map=None, class_ex
                 cls = _map_detection_class(parts[0], class_map, class_exclude)
                 if not cls:
                     continue
+
+                key = tuple(parts)
+                if key in seen_lines:
+                    diagnostics["duplicate_label_lines"] += 1
+                seen_lines.add(key)
+
                 class_set.add(cls)
                 stats["class_distribution"][cls] += 1
                 stats["num_annotations"] += 1
@@ -494,27 +591,35 @@ def load_yolo_stats(images_root, annotations_root=None, class_map=None, class_ex
                 class_count_map[cls] += 1
 
                 try:
-                    cx_rel = float(parts[1])
-                    cy_rel = float(parts[2])
-                    w_rel = float(parts[3])
-                    h_rel = float(parts[4])
-                    rel_area = w_rel * h_rel
-                    stats["bbox_area_rel"].append(rel_area)
-                    stats["bbox_area_rel_by_class"][cls].append(rel_area)
-                    class_area_sum_map[cls] += rel_area
-                    stats["bbox_shapes_by_class"][cls].append(
-                        {
-                            "area_rel": rel_area,
-                            "width_rel": w_rel,
-                            "height_rel": h_rel,
-                            "width_px": (w_rel * iw) if iw else 0,
-                            "height_px": (h_rel * ih) if ih else 0,
-                            "cx_rel": cx_rel,
-                            "cy_rel": cy_rel,
-                        }
-                    )
+                    cx_rel, cy_rel, w_rel, h_rel = (float(v) for v in parts[1:5])
                 except ValueError:
-                    pass
+                    diagnostics["non_numeric_boxes"] += 1
+                    continue
+
+                x0, x1 = _clip_interval(cx_rel - w_rel / 2.0, cx_rel + w_rel / 2.0, 1.0)
+                y0, y1 = _clip_interval(cy_rel - h_rel / 2.0, cy_rel + h_rel / 2.0, 1.0)
+                if abs((x1 - x0) - w_rel) > 1e-6 or abs((y1 - y0) - h_rel) > 1e-6:
+                    diagnostics["boxes_clipped_to_image"] += 1
+                w_rel, h_rel = x1 - x0, y1 - y0
+                cx_rel, cy_rel = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+                if w_rel <= 0 or h_rel <= 0:
+                    diagnostics["degenerate_boxes"] += 1
+
+                rel_area = w_rel * h_rel
+                stats["bbox_area_rel"].append(rel_area)
+                stats["bbox_area_rel_by_class"][cls].append(rel_area)
+                class_area_sum_map[cls] += rel_area
+                stats["bbox_shapes_by_class"][cls].append(
+                    {
+                        "area_rel": rel_area,
+                        "width_rel": w_rel,
+                        "height_rel": h_rel,
+                        "width_px": w_rel * iw,
+                        "height_px": h_rel * ih,
+                        "cx_rel": cx_rel,
+                        "cy_rel": cy_rel,
+                    }
+                )
 
         stats["objects_per_image"].append(count)
         stats["class_sets_per_image"].append(sorted(list(class_set)))
@@ -533,44 +638,71 @@ def load_voc_stats(images_root, annotations_root=None, class_map=None, class_exc
     class_exclude = set(class_exclude or [])
     image_files = _collect_images(images_root)
     stats = _new_stats_base(num_images=len(image_files))
+    diagnostics = stats["diagnostics"]
+
+    has_xml = _has_annotation_source(annotations_root)
+    stats["annotated"] = has_xml
+    if has_xml:
+        xml_stems = _list_stems(annotations_root, ".xml")
+        image_stems = {os.path.splitext(os.path.basename(p))[0] for p in image_files}
+        diagnostics["annotation_files_without_image"] = len(xml_stems - image_stems)
+        diagnostics["images_without_annotation_file"] = len(image_stems - xml_stems)
 
     for img_path in image_files:
         basename = os.path.splitext(os.path.basename(img_path))[0]
-        xml_path = ""
-        if annotations_root and os.path.isdir(annotations_root):
-            xml_path = os.path.join(annotations_root, basename + ".xml")
 
-        res = get_image_size(img_path)
-        iw, ih = (0, 0)
+        iw, ih = 0, 0
+        res = get_oriented_image_size(img_path)
         if res:
             iw, ih = res
             stats["image_resolution"]["widths"].append(iw)
             stats["image_resolution"]["heights"].append(ih)
 
+        if not has_xml:
+            continue
+
+        xml_path = os.path.join(annotations_root, basename + ".xml")
         count = 0
         class_set = set()
         class_count_map = defaultdict(int)
         class_area_sum_map = defaultdict(float)
-        if xml_path and os.path.exists(xml_path):
+        if os.path.exists(xml_path):
             try:
                 root = ET.parse(xml_path).getroot()
+            except Exception:
+                diagnostics["annotation_parse_errors"] += 1
+                root = None
+
+            if root is not None:
+                declared_w = declared_h = 0
+                size_node = root.find("size")
+                if size_node is not None:
+                    try:
+                        declared_w = int(float(size_node.findtext("width", default="0")))
+                        declared_h = int(float(size_node.findtext("height", default="0")))
+                    except Exception:
+                        declared_w = declared_h = 0
+
                 if not iw or not ih:
-                    size_node = root.find("size")
-                    if size_node is not None:
-                        try:
-                            iw = int(float(size_node.findtext("width", default="0")))
-                            ih = int(float(size_node.findtext("height", default="0")))
-                            if iw and ih:
-                                stats["image_resolution"]["widths"].append(iw)
-                                stats["image_resolution"]["heights"].append(ih)
-                        except Exception:
-                            iw, ih = (0, 0)
+                    iw, ih = declared_w, declared_h
+                    if iw and ih:
+                        stats["image_resolution"]["widths"].append(iw)
+                        stats["image_resolution"]["heights"].append(ih)
+                # Boxes live in the annotation's own frame; if it disagrees with the
+                # image file, normalize by the declared size and flag the mismatch.
+                frame_w, frame_h = iw, ih
+                if iw and ih and declared_w and declared_h and (declared_w, declared_h) != (iw, ih):
+                    diagnostics["annotation_size_differs_from_image"] += 1
+                    frame_w, frame_h = declared_w, declared_h
+
                 for obj in root.findall("object"):
                     name_node = obj.find("name")
-                    if name_node is None:
+                    raw_name = (name_node.text or "").strip() if name_node is not None else ""
+                    if not raw_name:
+                        diagnostics["objects_without_label"] += 1
                         continue
-                    cls = class_map.get(name_node.text, name_node.text)
-                    if cls in class_exclude:
+                    cls = class_map.get(raw_name, raw_name)
+                    if raw_name in class_exclude or cls in class_exclude:
                         continue
                     class_set.add(cls)
                     stats["class_distribution"][cls] += 1
@@ -579,33 +711,42 @@ def load_voc_stats(images_root, annotations_root=None, class_map=None, class_exc
                     class_count_map[cls] += 1
 
                     bndbox = obj.find("bndbox")
-                    if bndbox is not None and iw and ih:
-                        try:
-                            xmin = float(bndbox.find("xmin").text)
-                            ymin = float(bndbox.find("ymin").text)
-                            xmax = float(bndbox.find("xmax").text)
-                            ymax = float(bndbox.find("ymax").text)
-                            bw = max(0.0, xmax - xmin)
-                            bh = max(0.0, ymax - ymin)
-                            rel_area = (bw * bh) / (iw * ih)
-                            stats["bbox_area_rel"].append(rel_area)
-                            stats["bbox_area_rel_by_class"][cls].append(rel_area)
-                            class_area_sum_map[cls] += rel_area
-                            stats["bbox_shapes_by_class"][cls].append(
-                                {
-                                    "area_rel": rel_area,
-                                    "width_rel": bw / iw,
-                                    "height_rel": bh / ih,
-                                    "width_px": bw,
-                                    "height_px": bh,
-                                    "cx_rel": (xmin + bw / 2.0) / iw,
-                                    "cy_rel": (ymin + bh / 2.0) / ih,
-                                }
-                            )
-                        except Exception:
-                            pass
-            except Exception:
-                pass
+                    if bndbox is None or not frame_w or not frame_h:
+                        diagnostics["objects_without_box"] += 1
+                        continue
+                    try:
+                        xmin = float(bndbox.find("xmin").text)
+                        ymin = float(bndbox.find("ymin").text)
+                        xmax = float(bndbox.find("xmax").text)
+                        ymax = float(bndbox.find("ymax").text)
+                    except Exception:
+                        diagnostics["objects_without_box"] += 1
+                        continue
+
+                    x0, x1 = _clip_interval(xmin, xmax, float(frame_w))
+                    y0, y1 = _clip_interval(ymin, ymax, float(frame_h))
+                    if (x0, y0, x1, y1) != (xmin, ymin, xmax, ymax):
+                        diagnostics["boxes_clipped_to_image"] += 1
+                    bw = max(0.0, x1 - x0)
+                    bh = max(0.0, y1 - y0)
+                    if bw <= 0 or bh <= 0:
+                        diagnostics["degenerate_boxes"] += 1
+
+                    rel_area = (bw * bh) / (frame_w * frame_h)
+                    stats["bbox_area_rel"].append(rel_area)
+                    stats["bbox_area_rel_by_class"][cls].append(rel_area)
+                    class_area_sum_map[cls] += rel_area
+                    stats["bbox_shapes_by_class"][cls].append(
+                        {
+                            "area_rel": rel_area,
+                            "width_rel": bw / frame_w,
+                            "height_rel": bh / frame_h,
+                            "width_px": bw,
+                            "height_px": bh,
+                            "cx_rel": (x0 + bw / 2.0) / frame_w,
+                            "cy_rel": (y0 + bh / 2.0) / frame_h,
+                        }
+                    )
 
         stats["objects_per_image"].append(count)
         stats["class_sets_per_image"].append(sorted(list(class_set)))
@@ -637,7 +778,7 @@ def load_image_folder_stats(images_root, class_map=None, class_exclude=None):
         class_images = []
         for root, _, files in os.walk(class_path):
             for fname in files:
-                if os.path.splitext(fname)[1].lower() in IMAGE_EXTS:
+                if not fname.startswith(".") and os.path.splitext(fname)[1].lower() in IMAGE_EXTS:
                     class_images.append(os.path.join(root, fname))
         class_images.sort()
 
@@ -646,7 +787,7 @@ def load_image_folder_stats(images_root, class_map=None, class_exclude=None):
         stats["num_annotations"] += len(class_images)
 
         for img_path in class_images:
-            res = get_image_size(img_path)
+            res = get_oriented_image_size(img_path)
             if res:
                 stats["image_resolution"]["widths"].append(res[0])
                 stats["image_resolution"]["heights"].append(res[1])
@@ -667,11 +808,14 @@ def load_png_mask_stats(
     mask_suffixes=None,
     connected_components=True,
     min_component_area_px=1,
+    pair_by_sorted_order=False,
+    skip_images_without_mask=False,
 ):
     if not os.path.isdir(images_root):
         return None
 
-    if not masks_root or not os.path.isdir(masks_root):
+    has_masks = _has_annotation_source(masks_root)
+    if not has_masks:
         masks_root = ""
 
     class_map = class_map or {}
@@ -695,6 +839,38 @@ def load_png_mask_stats(
 
     image_files = _collect_images(images_root)
     stats = _new_stats_base(num_images=len(image_files))
+    stats["annotated"] = has_masks
+    diagnostics = stats["diagnostics"]
+
+    paired_masks = {}
+    if has_masks:
+        all_mask_files = _collect_images(masks_root)
+        if pair_by_sorted_order and len(image_files) == len(all_mask_files):
+            paired_masks = dict(zip(image_files, all_mask_files))
+        else:
+            matched_mask_norm = set()
+            for img_path in image_files:
+                basename = os.path.splitext(os.path.basename(img_path))[0]
+                for suffix in suffixes:
+                    found = None
+                    for ext in IMAGE_EXTS:
+                        candidate = os.path.join(masks_root, f"{basename}{suffix}{ext}")
+                        if os.path.exists(candidate):
+                            found = candidate
+                            break
+                    if found:
+                        paired_masks[img_path] = found
+                        matched_mask_norm.add(os.path.normcase(os.path.normpath(found)))
+                        break
+            all_mask_norm = {os.path.normcase(os.path.normpath(p)) for p in all_mask_files}
+            diagnostics["annotation_files_without_image"] = len(all_mask_norm - matched_mask_norm)
+            diagnostics["images_without_annotation_file"] = len(image_files) - len(paired_masks)
+
+        # For releases defined by their masks, other files in the folder are not part of the dataset.
+        if skip_images_without_mask:
+            image_files = [p for p in image_files if p in paired_masks]
+            stats["num_images"] = len(image_files)
+            diagnostics["images_without_annotation_file"] = 0
 
     try:
         from PIL import Image
@@ -704,21 +880,29 @@ def load_png_mask_stats(
         print("Warning: PIL not found. PNG mask class stats will be limited.")
 
     for img_path in image_files:
-        basename = os.path.splitext(os.path.basename(img_path))[0]
-        mask_path = None
-        for suffix in suffixes:
-            for ext in (".png", ".jpg", ".jpeg", ".bmp", ".webp"):
-                candidate = os.path.join(masks_root, f"{basename}{suffix}{ext}")
-                if os.path.exists(candidate):
-                    mask_path = candidate
-                    break
-            if mask_path:
-                break
+        mask_path = paired_masks.get(img_path)
+        raw_res = get_image_size(img_path)
+        oriented_res = get_oriented_image_size(img_path)
+        mask_res = get_image_size(mask_path) if mask_path else None
 
-        res = get_image_size(img_path)
+        if mask_res:
+            if oriented_res == mask_res:
+                res = oriented_res
+            elif raw_res == mask_res:
+                res = raw_res
+            else:
+                res = oriented_res or raw_res or mask_res
+                if res != mask_res:
+                    diagnostics["annotation_size_differs_from_image"] += 1
+        else:
+            res = oriented_res or raw_res
+
         if res:
             stats["image_resolution"]["widths"].append(res[0])
             stats["image_resolution"]["heights"].append(res[1])
+
+        if not has_masks:
+            continue
 
         class_set = set()
         count = 0

@@ -715,6 +715,8 @@ def _resolved_splits(config):
                 "mask_suffixes": list(scfg.get("mask_suffixes", [""]) or [""]),
                 "class_map": dict(split_class_map or {}),
                 "class_exclude": list(split_class_exclude or []),
+                "min_component_area_px": scfg.get("min_component_area_px", config.get("min_component_area_px", 1)),
+                "pair_by_sorted_order": bool(scfg.get("pair_by_sorted_order", config.get("pair_by_sorted_order", False))),
             }
         )
     return out
@@ -817,6 +819,30 @@ def _find_sample_annotation_info(sample_src, config, splits, coco_cache):
 
     if fmt == "png_masks" and split:
         mroot = split.get("masks_root", "")
+        if split.get("pair_by_sorted_order") and mroot and os.path.isdir(mroot):
+            iroot = split.get("images_root", "")
+            img_exts = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
+            imgs = sorted(
+                os.path.normcase(os.path.normpath(os.path.join(iroot, f)))
+                for f in os.listdir(iroot)
+                if os.path.splitext(f)[1].lower() in img_exts
+            ) if iroot and os.path.isdir(iroot) else []
+            msks = sorted(
+                os.path.join(mroot, f)
+                for f in os.listdir(mroot)
+                if os.path.splitext(f)[1].lower() in img_exts
+            )
+            src_norm = os.path.normcase(os.path.normpath(sample_src))
+            if len(imgs) == len(msks) and src_norm in imgs:
+                mp = msks[imgs.index(src_norm)]
+                return {
+                    "mode": "mask",
+                    "format": "png_masks",
+                    "source_path": mp,
+                    "class_map": dict(split.get("class_map", {}) or {}),
+                    "class_exclude": list(split.get("class_exclude", []) or []),
+                    "min_component_area_px": split.get("min_component_area_px", 1),
+                }
         suffixes = split.get("mask_suffixes", [""]) if isinstance(split, dict) else [""]
         if not isinstance(suffixes, (list, tuple)):
             suffixes = [""]
@@ -1212,25 +1238,36 @@ def _mask_to_polygons(
                 if parsed is not None and parsed in present_vals and str(parsed) not in cexclude:
                     mapped_vals.add(parsed)
 
-        # Binary masks: cracks are usually minority pixels. This also handles inverse masks.
+        labels = set()
+        if isinstance(cmap, dict):
+            labels = {
+                str(v).strip()
+                for v in cmap.values()
+                if str(v).strip() and str(v).strip() not in cexclude
+            }
+
+        # A config naming exactly one of the two values fixes the polarity;
+        # otherwise damage is assumed to be the minority.
         if vals.size == 2:
+            if len(labels) == 1 and len(mapped_vals) == 1:
+                return mapped_vals
             idx = int(np.argmin(counts))
             minority_val = int(vals[idx])
             minority_ratio = float(counts[idx]) / max(1.0, float(np.sum(counts)))
-            labels = set()
-            if isinstance(cmap, dict):
-                labels = {str(v).strip() for v in cmap.values() if str(v).strip()}
             if (not cmap or len(labels) <= 1) and minority_ratio <= 0.49:
                 return {minority_val}
-
-        if mapped_vals:
-            return mapped_vals
 
         non_zero = {
             v
             for v in present_vals
             if v != 0 and v not in excluded_raw and str(v) not in cexclude
         }
+        if len(labels) == 1 and non_zero:
+            return non_zero
+
+        if mapped_vals:
+            return mapped_vals
+
         if non_zero:
             return non_zero
 
@@ -1383,22 +1420,25 @@ def _mask_to_polygons(
                 if mapped_str and parsed not in value_to_label:
                     value_to_label[parsed] = mapped_str
 
+        single_label = None
+        if isinstance(cmap, dict) and cmap:
+            labels = sorted(
+                {
+                    str(v).strip()
+                    for v in cmap.values()
+                    if str(v).strip() and str(v).strip() not in cexclude
+                }
+            )
+            if len(labels) == 1:
+                single_label = labels[0]
+
         pairs = []
         for value in values_sorted:
             label = value_to_label.get(value)
             if not label:
-                if len(values_sorted) == 1:
-                    if isinstance(cmap, dict) and cmap:
-                        labels = sorted(
-                            {
-                                str(v).strip()
-                                for v in cmap.values()
-                                if str(v).strip() and str(v).strip() not in cexclude
-                            }
-                        )
-                        if len(labels) == 1:
-                            label = labels[0]
-                if not label:
+                if single_label:
+                    label = single_label
+                else:
                     label = "crack" if len(values_sorted) == 1 else f"class_{value}"
             pairs.append((value, label))
         return pairs
@@ -1554,8 +1594,15 @@ def _mask_to_polygons(
 
     polygons = []
     pid = 1
+    label_to_values = defaultdict(list)
     for class_value, class_label in _class_value_label_pairs(binary_values, class_map, excluded):
-        class_binary = mask_arr == int(class_value)
+        label_to_values[class_label].append(int(class_value))
+
+    for class_label, class_values in label_to_values.items():
+        if len(class_values) == 1:
+            class_binary = mask_arr == class_values[0]
+        else:
+            class_binary = np.isin(mask_arr, class_values)
         if not np.any(class_binary):
             continue
         class_polygons, pid = _extract_polygons_for_binary(class_binary, class_label, pid)
@@ -2176,7 +2223,33 @@ def _build_preview_assets(config, output_dir, stats_data, samples_rel_dir="visua
     return sample_count, slider_pairs
 
 
-def _attach_country_view_assets(config, output_dir, stats_data, country_views, all_sample_count, all_slider_pairs, all_spatial_meta):
+def _load_previous_sample_summaries(stats_dir):
+    """
+    Sample previews already on disk, keyed by view id ("all" for the top level).
+    Lets a stats refresh keep the published sample images untouched.
+    """
+    def _read(name):
+        try:
+            with open(os.path.join(stats_dir, name), "r", encoding="utf-8-sig") as f:
+                return json.load(f)
+        except Exception:
+            return None
+
+    summaries = {}
+    top = _read("samples_summary.json")
+    if isinstance(top, dict):
+        summaries["all"] = top
+    for name in ("country_views.json", "region_views.json"):
+        payload = _read(name)
+        views = payload.get("views", {}) if isinstance(payload, dict) else {}
+        for view_id, view in views.items():
+            summary = view.get("samples_summary") if isinstance(view, dict) else None
+            if view_id != "all" and isinstance(summary, dict):
+                summaries[view_id] = summary
+    return summaries
+
+
+def _attach_country_view_assets(config, output_dir, stats_data, country_views, all_sample_count, all_slider_pairs, all_spatial_meta, previous_summaries=None):
     views = country_views.get("views", {}) if isinstance(country_views, dict) else {}
     view_order = country_views.get("view_order", []) if isinstance(country_views, dict) else []
 
@@ -2203,20 +2276,22 @@ def _attach_country_view_assets(config, output_dir, stats_data, country_views, a
         samples_rel = f"visualizations/country_views/{view_id}/samples"
         spatial_rel = f"visualizations/country_views/{view_id}/spatial_heatmaps"
 
-        sample_count, slider_pairs = _build_preview_assets(
-            config,
-            output_dir,
-            scoped_stats,
-            samples_rel_dir=samples_rel,
-            fast_selection=True,
-        )
+        reused_summary = (previous_summaries or {}).get(view_id)
+        if reused_summary is None:
+            sample_count, slider_pairs = _build_preview_assets(
+                config,
+                output_dir,
+                scoped_stats,
+                samples_rel_dir=samples_rel,
+                fast_selection=True,
+            )
         spatial_meta = _build_spatial_heatmaps(
             scoped_stats,
             output_dir,
             relative_dir=spatial_rel,
         )
 
-        view["samples_summary"] = {
+        view["samples_summary"] = reused_summary or {
             "sample_count": sample_count,
             "slider_pairs": slider_pairs,
             "samples_dir": samples_rel,
@@ -2226,7 +2301,7 @@ def _attach_country_view_assets(config, output_dir, stats_data, country_views, a
         view["spatial_heatmaps"] = spatial_meta
 
 
-def _attach_region_view_assets(config, output_dir, stats_data, region_views, all_sample_count, all_slider_pairs, all_spatial_meta):
+def _attach_region_view_assets(config, output_dir, stats_data, region_views, all_sample_count, all_slider_pairs, all_spatial_meta, previous_summaries=None):
     views = region_views.get("views", {}) if isinstance(region_views, dict) else {}
     view_order = region_views.get("view_order", []) if isinstance(region_views, dict) else []
 
@@ -2253,20 +2328,22 @@ def _attach_region_view_assets(config, output_dir, stats_data, region_views, all
         samples_rel = f"visualizations/region_views/{view_id}/samples"
         spatial_rel = f"visualizations/region_views/{view_id}/spatial_heatmaps"
 
-        sample_count, slider_pairs = _build_preview_assets(
-            config,
-            output_dir,
-            scoped_stats,
-            samples_rel_dir=samples_rel,
-            fast_selection=True,
-        )
+        reused_summary = (previous_summaries or {}).get(view_id)
+        if reused_summary is None:
+            sample_count, slider_pairs = _build_preview_assets(
+                config,
+                output_dir,
+                scoped_stats,
+                samples_rel_dir=samples_rel,
+                fast_selection=True,
+            )
         spatial_meta = _build_spatial_heatmaps(
             scoped_stats,
             output_dir,
             relative_dir=spatial_rel,
         )
 
-        view["samples_summary"] = {
+        view["samples_summary"] = reused_summary or {
             "sample_count": sample_count,
             "slider_pairs": slider_pairs,
             "samples_dir": samples_rel,
@@ -2276,9 +2353,14 @@ def _attach_region_view_assets(config, output_dir, stats_data, region_views, all
         view["spatial_heatmaps"] = spatial_meta
 
 
-def build_artifacts(config, output_dir, stats_data):
+def build_artifacts(config, output_dir, stats_data, refresh_only=False):
+    """
+    refresh_only=True recomputes stats tables and heatmaps but keeps the sample
+    previews already published in the package.
+    """
     stats_dir = os.path.join(output_dir, "stats")
     _safe_makedirs(stats_dir)
+    previous_summaries = _load_previous_sample_summaries(stats_dir) if refresh_only else None
 
     artifacts = {
         "class_balance": _build_class_balance(stats_data),
@@ -2311,7 +2393,11 @@ def build_artifacts(config, output_dir, stats_data):
     )
 
     _plot_pngs(stats_dir, artifacts)
-    sample_count, slider_pairs = _build_preview_assets(config, output_dir, stats_data)
+    if previous_summaries and "all" in previous_summaries:
+        sample_count = previous_summaries["all"].get("sample_count", 0)
+        slider_pairs = previous_summaries["all"].get("slider_pairs", [])
+    else:
+        sample_count, slider_pairs = _build_preview_assets(config, output_dir, stats_data)
 
     country_views = _build_country_views(config, stats_data)
     country_views_path = os.path.join(stats_dir, "country_views.json")
@@ -2325,6 +2411,7 @@ def build_artifacts(config, output_dir, stats_data):
             all_sample_count=sample_count,
             all_slider_pairs=slider_pairs,
             all_spatial_meta=spatial_meta,
+            previous_summaries=previous_summaries,
         )
         _write_json(country_views_path, country_views)
         stats_manifest["artifacts"].append(
@@ -2354,6 +2441,7 @@ def build_artifacts(config, output_dir, stats_data):
             all_sample_count=sample_count,
             all_slider_pairs=slider_pairs,
             all_spatial_meta=spatial_meta,
+            previous_summaries=previous_summaries,
         )
         _write_json(region_views_path, region_views)
         stats_manifest["artifacts"].append(

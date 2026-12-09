@@ -55,6 +55,8 @@ def _collect_split_files(split_cfg):
         elif os.path.isdir(p):
             for root, _, fnames in os.walk(p):
                 for name in fnames:
+                    if name.startswith('.'):
+                        continue  # tool caches and OS files are not part of the dataset
                     files.add(os.path.normcase(os.path.join(root, name)))
 
     return files
@@ -116,18 +118,20 @@ def create_output_structure(output_dir):
 
 def copy_template_files(output_dir):
     """Copy template docs and scaffold into output package."""
+    # The template root is a sibling folder in the workspace, or the parent of
+    # scripts/ inside the template repository itself.
     script_dir = os.path.dirname(os.path.abspath(__file__))
     candidates = [
         os.path.normpath(os.path.join(script_dir, '..', 'template')),
         os.path.normpath(os.path.join(script_dir, '..')),
     ]
-
-    template_dir = None
-    for cand in candidates:
-        if os.path.isfile(os.path.join(cand, 'METADATA.json')) and os.path.isdir(os.path.join(cand, 'src')):
-            template_dir = cand
-            break
-
+    template_dir = next(
+        (
+            c for c in candidates
+            if os.path.isfile(os.path.join(c, 'METADATA.json')) and os.path.isdir(os.path.join(c, 'src'))
+        ),
+        None,
+    )
     if not template_dir:
         raise FileNotFoundError(
             "Could not resolve template root. Expected METADATA.json and src/ near scripts/."
@@ -215,14 +219,17 @@ def run_stats_computation(config_path, output_dir):
     for split_name, split_cfg in splits.items():
         print(f"  Processing split: {split_name}...")
         effective_split_cfg = dict(split_cfg or {})
-        if 'class_map' not in effective_split_cfg and 'class_map' in config:
-            effective_split_cfg['class_map'] = config.get('class_map')
-        if 'class_exclude' not in effective_split_cfg and 'class_exclude' in config:
-            effective_split_cfg['class_exclude'] = config.get('class_exclude')
+        for key in ('class_map', 'class_exclude', 'pair_by_sorted_order', 'min_component_area_px', 'connected_components', 'skip_images_without_mask'):
+            if key not in effective_split_cfg and key in config:
+                effective_split_cfg[key] = config.get(key)
 
         stats = compute_split_stats(task_type, fmt, effective_split_cfg)
 
         split_files = _collect_split_files(effective_split_cfg)
+        if effective_split_cfg.get('skip_images_without_mask'):
+            images_root = os.path.normcase(os.path.normpath(effective_split_cfg['images_root'])) + os.sep
+            kept = {os.path.normcase(os.path.normpath(p)) for p in stats['_raw']['image_paths']}
+            split_files = {f for f in split_files if not f.startswith(images_root) or f in kept}
         split_size_bytes = _sum_file_sizes(split_files)
         stats['dataset_size_bytes'] = split_size_bytes
         stats['dataset_size_human'] = _format_size(split_size_bytes)
@@ -288,7 +295,13 @@ def main():
         action="store_true",
         help="Disable strict package validation gate"
     )
-    
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Recompute stats in an existing package in place: template files and "
+             "sample previews are left untouched"
+    )
+
     args = parser.parse_args()
     
     # Step 1: Validate config
@@ -307,13 +320,19 @@ def main():
     
     print(f"✓ Config valid: {config['dataset_name']}")
     
-    # Step 2: Create output structure
-    print(f"\n2️⃣  Creating output structure...")
-    create_output_structure(args.output)
-    
-    # Step 3: Copy template files
-    print(f"\n3️⃣  Copying template files...")
-    copy_template_files(args.output)
+    if args.refresh:
+        if not os.path.isfile(os.path.join(args.output, 'METADATA.json')):
+            print(f"❌ --refresh needs an existing package, METADATA.json not found in {args.output}")
+            sys.exit(1)
+        print("\n2️⃣  3️⃣  Refresh mode: keeping existing package files")
+    else:
+        # Step 2: Create output structure
+        print(f"\n2️⃣  Creating output structure...")
+        create_output_structure(args.output)
+
+        # Step 3: Copy template files
+        print(f"\n3️⃣  Copying template files...")
+        copy_template_files(args.output)
     
     # Step 4: Compute statistics
     print(f"\n4️⃣  Computing statistics...")
@@ -334,7 +353,7 @@ def main():
     print(f"\n6️⃣  Enriching METADATA.json...")
     try:
         metadata_path = os.path.join(args.output, 'METADATA.json')
-        enrich_metadata_from_stats(metadata_path, stats_data, config)
+        enrich_metadata_from_stats(metadata_path, stats_data, config, refresh_only=args.refresh)
         print(f"✓ METADATA.json enriched")
     except Exception as e:
         print(f"⚠️  Warning: Metadata enrichment failed: {e}")
@@ -342,7 +361,7 @@ def main():
     # Step 7: Build datasetninja-style artifacts (rich stats + previews)
     print(f"\n7️⃣  Building datasetninja-style artifacts...")
     try:
-        build_artifacts(config, args.output, stats_data)
+        build_artifacts(config, args.output, stats_data, refresh_only=args.refresh)
     except Exception as e:
         print(f"⚠️  Warning: Artifact build failed: {e}")
 
