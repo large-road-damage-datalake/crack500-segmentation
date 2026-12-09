@@ -9,7 +9,7 @@ import re
 import shutil
 from collections import defaultdict
 
-from taxonomy_registry import conform_metadata, validate_metadata
+from taxonomy_registry import conform_metadata, registry_roles, validate_metadata
 
 
 REQUIRED_FILES = [
@@ -56,9 +56,16 @@ def _get_nested(obj, dotted):
 
 
 def _write_json(path, payload):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
-        f.write("\n")
+    # Keep the existing file's escaping and line endings so a rewrite only shows real changes.
+    ascii_only, newline = True, "\n"
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            existing = f.read().decode("utf-8-sig", errors="replace")
+        ascii_only = existing.isascii()
+        newline = "\r\n" if "\r\n" in existing else "\n"
+    text = json.dumps(payload, indent=2, ensure_ascii=ascii_only) + "\n"
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace("\n", newline))
 
 
 def _normalized_label(value):
@@ -100,13 +107,16 @@ _ALLOWED_MAPPING_STATUS = {"draft", "verified", "deprecated"}
 
 
 def _derive_semantic_role(role, canonical_name=""):
+    roles = registry_roles(canonical_name)
+    if roles and roles[0]:
+        return roles[0]
     role_norm = str(role or "").strip().lower()
     canonical = str(canonical_name or "").strip().lower()
     if role_norm in _ROLE_TO_SEMANTIC_ROLE:
         return _ROLE_TO_SEMANTIC_ROLE[role_norm]
     if canonical == "background":
         return "none"
-    if canonical in {"ignore", "unlabeled"}:
+    if canonical in {"ignore", "unlabeled", "class.ignore", "class.unlabeled"}:
         return "none"
     if canonical.startswith("unknown."):
         return "unknown"
@@ -122,13 +132,16 @@ def _derive_semantic_role(role, canonical_name=""):
 
 
 def _derive_training_role(role, canonical_name=""):
+    roles = registry_roles(canonical_name)
+    if roles and roles[1]:
+        return roles[1]
     role_norm = str(role or "").strip().lower()
     canonical = str(canonical_name or "").strip().lower()
     if role_norm in _ROLE_TO_TRAINING_ROLE:
         return _ROLE_TO_TRAINING_ROLE[role_norm]
     if canonical == "background":
         return "background"
-    if canonical in {"ignore", "unlabeled"}:
+    if canonical in {"ignore", "unlabeled", "class.ignore", "class.unlabeled"}:
         return "ignore"
     if canonical.startswith("unknown."):
         return "ignore"

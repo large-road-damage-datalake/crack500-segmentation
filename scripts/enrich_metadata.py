@@ -13,6 +13,7 @@ import re
 import unicodedata
 from pathlib import Path
 from task_classification import resolve_task_classification
+from taxonomy_registry import registry_roles
 
 
 _GENERIC_CONTEXT_CANONICALS = {
@@ -47,13 +48,16 @@ _ROLE_TO_TRAINING_ROLE = {
 
 
 def _derive_semantic_role(role, canonical_name=''):
+    roles = registry_roles(canonical_name)
+    if roles and roles[0]:
+        return roles[0]
     role_norm = str(role or '').strip().lower()
     canonical = str(canonical_name or '').strip().lower()
     if role_norm in _ROLE_TO_SEMANTIC_ROLE:
         return _ROLE_TO_SEMANTIC_ROLE[role_norm]
     if canonical == 'background':
         return 'none'
-    if canonical in {'ignore', 'unlabeled'}:
+    if canonical in {'ignore', 'unlabeled', 'class.ignore', 'class.unlabeled'}:
         return 'none'
     if canonical.startswith('unknown.'):
         return 'unknown'
@@ -69,13 +73,16 @@ def _derive_semantic_role(role, canonical_name=''):
 
 
 def _derive_training_role(role, canonical_name=''):
+    roles = registry_roles(canonical_name)
+    if roles and roles[1]:
+        return roles[1]
     role_norm = str(role or '').strip().lower()
     canonical = str(canonical_name or '').strip().lower()
     if role_norm in _ROLE_TO_TRAINING_ROLE:
         return _ROLE_TO_TRAINING_ROLE[role_norm]
     if canonical == 'background':
         return 'background'
-    if canonical in {'ignore', 'unlabeled'}:
+    if canonical in {'ignore', 'unlabeled', 'class.ignore', 'class.unlabeled'}:
         return 'ignore'
     if canonical.startswith('unknown.'):
         return 'ignore'
@@ -202,19 +209,19 @@ def _is_code_label(name):
 def _load_taxonomy_registry():
     registry_path = Path(__file__).with_name('label_taxonomy_registry.json')
     if not registry_path.exists():
-        return {'version': 'road_damage_v1', 'canonical_classes': []}
+        return {'version': 'unknown', 'canonical_classes': []}
 
     try:
         with registry_path.open('r', encoding='utf-8-sig') as f:
             data = json.load(f)
         if not isinstance(data, dict):
-            return {'version': 'road_damage_v1', 'canonical_classes': []}
+            return {'version': 'unknown', 'canonical_classes': []}
         if not isinstance(data.get('canonical_classes'), list):
             data['canonical_classes'] = []
-        data.setdefault('version', 'road_damage_v1')
+        data.setdefault('version', 'unknown')
         return data
     except Exception:
-        return {'version': 'road_damage_v1', 'canonical_classes': []}
+        return {'version': 'unknown', 'canonical_classes': []}
 
 
 def _build_taxonomy_lookup(registry):
@@ -400,7 +407,7 @@ def _infer_taxonomy_from_source_label(source_name):
         return {
             'canonical_name': 'class.negative',
             'display_name': display,
-            'damage_family': 'context_non_damage',
+            'damage_family': None,
             'damage_subtype': 'negative',
             'role': 'negative',
             'aliases': [source],
@@ -409,14 +416,25 @@ def _infer_taxonomy_from_source_label(source_name):
             'taxonomy_unresolved': False,
         }
 
-    if any(tok in norm for tok in ('patch', 'repair', 'sealed')):
-        subtype = 'sealed' if 'sealed' in norm else 'generic'
-        canonical = 'repair.general' if subtype == 'generic' else f'repair.{subtype}'
+    if 'sealed' in norm:
         return {
-            'canonical_name': canonical,
+            'canonical_name': 'crack.sealed',
+            'display_name': display,
+            'damage_family': 'crack_sealing',
+            'damage_subtype': 'sealed',
+            'role': 'repair',
+            'aliases': [source],
+            'qualifiers': [],
+            'taxonomy_source': 'heuristic',
+            'taxonomy_unresolved': False,
+        }
+
+    if any(tok in norm for tok in ('patch', 'repair')):
+        return {
+            'canonical_name': 'repair.general',
             'display_name': display,
             'damage_family': 'patch_repair',
-            'damage_subtype': subtype,
+            'damage_subtype': 'generic',
             'role': 'repair',
             'aliases': [source],
             'qualifiers': [],
@@ -495,7 +513,8 @@ def _infer_taxonomy_from_source_label(source_name):
 def _build_resolved_entry(canonical_name, canonical_info, taxonomy_source):
     canonical_info = canonical_info or {}
     display_name = str(canonical_info.get('display_name') or _display_label(canonical_name))
-    damage_family = str(canonical_info.get('damage_family') or 'unknown')
+    # Only damage targets have a family; anything else, or an unknown class, has none.
+    damage_family = canonical_info.get('damage_family') or None
     role = str(canonical_info.get('role') or 'unknown')
     semantic_role = str(canonical_info.get('semantic_role') or _derive_semantic_role(role, canonical_name))
     training_role = str(canonical_info.get('training_role') or _derive_training_role(role, canonical_name))
@@ -521,6 +540,8 @@ def _build_resolved_entry(canonical_name, canonical_info, taxonomy_source):
         'taxonomy_source': taxonomy_source,
         'taxonomy_unresolved': role in {'unknown', 'code_legacy'},
     }
+    if canonical_info.get('description'):
+        resolved['description'] = str(canonical_info['description'])
 
     resolved_attrs = canonical_info.get('resolved_attributes')
     if isinstance(resolved_attrs, dict) and resolved_attrs:
@@ -558,7 +579,7 @@ def _resolve_taxonomy_for_label(
             if not info:
                 info = {
                     'display_name': _display_label(canonical_name),
-                    'damage_family': 'unknown',
+                    'damage_family': None,
                     'role': 'unknown',
                     'aliases': [source_name],
                 }
@@ -600,7 +621,7 @@ def _resolve_taxonomy_for_label(
         if not info:
             info = {
                 'display_name': _display_label(canonical_name),
-                'damage_family': 'unknown',
+                'damage_family': None,
                 'role': 'unknown',
                 'aliases': [source_name],
             }
@@ -639,7 +660,7 @@ def _resolve_taxonomy_for_label(
         return {
             'canonical_name': f"code.{fallback_code or 'unknown'}",
             'display_name': _display_label(source_name),
-            'damage_family': 'unknown',
+            'damage_family': None,
             'damage_subtype': '',
             'role': 'code_legacy',
             'semantic_role': 'unknown',
@@ -669,7 +690,7 @@ def _resolve_taxonomy_for_label(
     return {
         'canonical_name': f"unknown.{_slugify_token(source_name) or 'label'}",
         'display_name': _display_label(source_name),
-        'damage_family': 'unknown',
+        'damage_family': None,
         'damage_subtype': '',
         'role': 'unknown',
         'semantic_role': 'unknown',
@@ -747,7 +768,7 @@ def _normalize_class_taxonomy(metadata, class_distribution, config):
     records = _extract_class_records(metadata, class_distribution)
     if not records:
         metadata['class_taxonomy'] = {
-            'version': 'road_damage_v1',
+            'version': str(_load_taxonomy_registry().get('version', 'unknown')),
             'classes': [],
             'damage_types': [],
             'unresolved_labels': [],
@@ -766,8 +787,9 @@ def _normalize_class_taxonomy(metadata, class_distribution, config):
             primary_schema = schema
             break
     if primary_schema is None:
+        task = str((config or {}).get('task_type') or '').strip().lower()
         primary_schema = {
-            'type': 'label',
+            'type': {'object_detection': 'bounding_box', 'segmentation': 'segmentation_mask'}.get(task, 'classification'),
             'description': 'Auto-generated class schema from observed labels.',
             'classes': [],
         }
@@ -851,11 +873,11 @@ def _normalize_class_taxonomy(metadata, class_distribution, config):
 
         canonical_name = str(resolved.get('canonical_name') or src.get('canonical_name') or _slugify_token(name))
         display_name = str(resolved.get('display_name') or src.get('display_name') or _display_label(name))
-        damage_family = str(
+        damage_family = (
             resolved.get('damage_family')
             or src.get('damage_family')
             or src.get('damage_type')
-            or 'unknown'
+            or None
         )
         damage_subtype = str(resolved.get('damage_subtype') or src.get('damage_subtype') or '').strip()
         role = str(resolved.get('role') or src.get('role') or 'unknown')
@@ -910,6 +932,8 @@ def _normalize_class_taxonomy(metadata, class_distribution, config):
         }
         if damage_subtype:
             taxonomy_record['damage_subtype'] = damage_subtype
+        if resolved.get('description'):
+            taxonomy_record['description'] = resolved['description']
         resolved_attrs = resolved.get('resolved_attributes')
         if isinstance(resolved_attrs, dict) and resolved_attrs:
             taxonomy_record['resolved_attributes'] = resolved_attrs
@@ -939,7 +963,7 @@ def _normalize_class_taxonomy(metadata, class_distribution, config):
         role = str(cls.get('role', '')).strip().lower()
         semantic_role = str(cls.get('semantic_role', '')).strip().lower()
         training_role = str(cls.get('training_role', '')).strip().lower()
-        fam = str(cls.get('damage_family', '')).strip()
+        fam = str(cls.get('damage_family') or '').strip()
         if (
             ((semantic_role == 'damage' and training_role == 'target') or role == 'damage_target')
             and fam
@@ -956,7 +980,7 @@ def _normalize_class_taxonomy(metadata, class_distribution, config):
             {
                 'canonical_name': canonical,
                 'display_name': cls.get('display_name'),
-                'damage_family': fam,
+                'damage_family': fam or None,
                 'damage_subtype': cls.get('damage_subtype', ''),
                 'role': cls.get('role'),
                 'semantic_role': cls.get('semantic_role'),
@@ -993,6 +1017,8 @@ def _normalize_class_taxonomy(metadata, class_distribution, config):
             agg['mapping_note'] = cls.get('mapping_note')
         if not agg.get('mapping_status') and cls.get('mapping_status'):
             agg['mapping_status'] = cls.get('mapping_status')
+        if not agg.get('description') and cls.get('description'):
+            agg['description'] = cls.get('description')
         if not agg.get('resolved_attributes') and isinstance(cls.get('resolved_attributes'), dict):
             agg['resolved_attributes'] = cls.get('resolved_attributes')
         agg['aliases'] = _merge_aliases(agg.get('aliases', []), cls.get('aliases', []))
@@ -1000,7 +1026,7 @@ def _normalize_class_taxonomy(metadata, class_distribution, config):
         agg['taxonomy_unresolved'] = bool(agg.get('taxonomy_unresolved') or cls.get('taxonomy_unresolved'))
 
     metadata['class_taxonomy'] = {
-        'version': str(registry.get('version', 'road_damage_v1')),
+        'version': str(registry.get('version', 'unknown')),
         'classes': [taxonomy_agg[k] for k in sorted(taxonomy_agg.keys())],
         'damage_types': damage_types,
         'unresolved_labels': sorted(set(unresolved_labels)),
@@ -1332,7 +1358,7 @@ def enrich_metadata_from_stats(metadata_path, stats_data, config, refresh_only=F
     elif not isinstance(project_context.get('damage_types'), list):
         project_context['damage_types'] = []
     project_context['label_taxonomy_version'] = str(
-        metadata.get('class_taxonomy', {}).get('version', 'road_damage_v1')
+        metadata.get('class_taxonomy', {}).get('version', 'unknown')
     )
 
     # Keep publication/source descriptors at metadata root only.

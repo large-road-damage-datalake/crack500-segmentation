@@ -79,6 +79,7 @@ def compute_split_stats(task_type, fmt, split_cfg):
             images_root,
             class_map=class_map,
             class_exclude=class_exclude,
+            split_subfolders=split_cfg.get('split_subfolders'),
         )
     elif fmt == 'png_masks':
         data = loaders.load_png_mask_stats(

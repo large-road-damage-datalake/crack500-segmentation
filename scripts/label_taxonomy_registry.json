@@ -1,5 +1,5 @@
 {
-  "version": "road_damage_v2.1",
+  "version": "road_damage_v2.2",
   "compatibility": {
     "legacy_key": "canonical_classes",
     "legacy_role_field": "role",
@@ -62,7 +62,6 @@
       "aliases": [
         "crack",
         "cracked",
-        "Crack",
         "line"
       ]
     },
@@ -92,8 +91,7 @@
       "aliases": [
         "alligator",
         "Alligator crack",
-        "Aligator Crack",
-        "alligator crack"
+        "Aligator Crack"
       ]
     },
     {
@@ -128,9 +126,7 @@
       "aliases": [
         "longitudinal",
         "Longitudinal crack",
-        "Longitudinal Crack",
-        "Lane Longitudinal Crack",
-        "longitudinal crack"
+        "Lane Longitudinal Crack"
       ]
     },
     {
@@ -159,9 +155,7 @@
       "aliases": [
         "transverse",
         "Transverse crack",
-        "Transverse Crack",
-        "Transvers Crack",
-        "transverse crack"
+        "Transvers Crack"
       ]
     },
     {
@@ -189,7 +183,6 @@
       "status": "stable",
       "aliases": [
         "Oblique crack",
-        "oblique crack",
         "diagonal crack"
       ]
     },
@@ -218,8 +211,6 @@
       "status": "stable",
       "aliases": [
         "Block crack",
-        "Block Crack",
-        "block crack",
         "block"
       ]
     },
@@ -247,22 +238,21 @@
       ],
       "status": "stable",
       "aliases": [
-        "Reflective Crack",
-        "reflective crack"
+        "Reflective Crack"
       ]
     },
     {
       "canonical_name": "crack.sealed",
       "display_name": "Sealed Crack",
-      "description": "Crack filled or sealed as a maintenance treatment, still counted as crack distress. Used when the source does not give the crack type.",
+      "description": "Crack that has been filled or sealed as a maintenance treatment. Treated as repair context rather than open damage. Used when the source does not give the crack type.",
       "parent_canonical_name": "crack",
       "hierarchy_level": 2,
       "is_leaf": false,
-      "damage_family": "crack",
+      "damage_family": "crack_sealing",
       "damage_subtype": "sealed",
-      "role": "damage_target",
-      "semantic_role": "damage",
-      "training_role": "target",
+      "role": "repair",
+      "semantic_role": "repair",
+      "training_role": "context",
       "valid_tasks": [
         "classification",
         "object_detection",
@@ -276,11 +266,12 @@
       "resolved_attributes": {
         "treatment_state": "sealed"
       },
-      "status": "provisional",
+      "status": "stable",
       "aliases": [
         "sealed",
         "sealed_crack",
-        "sealed crack"
+        "patched crack",
+        "clay-patched crack"
       ]
     },
     {
@@ -290,11 +281,11 @@
       "parent_canonical_name": "crack.sealed",
       "hierarchy_level": 3,
       "is_leaf": true,
-      "damage_family": "crack",
+      "damage_family": "crack_sealing",
       "damage_subtype": "sealed_longitudinal",
-      "role": "damage_target",
-      "semantic_role": "damage",
-      "training_role": "target",
+      "role": "repair",
+      "semantic_role": "repair",
+      "training_role": "context",
       "valid_tasks": [
         "classification",
         "object_detection",
@@ -310,9 +301,7 @@
       },
       "status": "provisional",
       "aliases": [
-        "Sealed Longitudinal Crack",
-        "sealed longitudinal crack",
-        "sealed_longitudinal_crack"
+        "Sealed Longitudinal Crack"
       ]
     },
     {
@@ -322,11 +311,11 @@
       "parent_canonical_name": "crack.sealed",
       "hierarchy_level": 3,
       "is_leaf": true,
-      "damage_family": "crack",
+      "damage_family": "crack_sealing",
       "damage_subtype": "sealed_transverse",
-      "role": "damage_target",
-      "semantic_role": "damage",
-      "training_role": "target",
+      "role": "repair",
+      "semantic_role": "repair",
+      "training_role": "context",
       "valid_tasks": [
         "classification",
         "object_detection",
@@ -343,8 +332,6 @@
       "status": "provisional",
       "aliases": [
         "Sealed Transverse Crack",
-        "sealed transverse crack",
-        "sealed_transverse_crack",
         "Sealed Transvers Cracks"
       ]
     },
@@ -355,11 +342,11 @@
       "parent_canonical_name": "crack.sealed",
       "hierarchy_level": 3,
       "is_leaf": true,
-      "damage_family": "crack",
+      "damage_family": "crack_sealing",
       "damage_subtype": "sealed_block",
-      "role": "damage_target",
-      "semantic_role": "damage",
-      "training_role": "target",
+      "role": "repair",
+      "semantic_role": "repair",
+      "training_role": "context",
       "valid_tasks": [
         "classification",
         "object_detection",
@@ -375,9 +362,7 @@
       },
       "status": "provisional",
       "aliases": [
-        "Sealed Block Crack",
-        "sealed block crack",
-        "sealed_block_crack"
+        "Sealed Block Crack"
       ]
     },
     {
@@ -387,11 +372,11 @@
       "parent_canonical_name": "crack.sealed",
       "hierarchy_level": 3,
       "is_leaf": true,
-      "damage_family": "crack",
+      "damage_family": "crack_sealing",
       "damage_subtype": "sealed_reflective",
-      "role": "damage_target",
-      "semantic_role": "damage",
-      "training_role": "target",
+      "role": "repair",
+      "semantic_role": "repair",
+      "training_role": "context",
       "valid_tasks": [
         "classification",
         "object_detection",
@@ -407,9 +392,7 @@
       },
       "status": "provisional",
       "aliases": [
-        "Sealed Reflective Crack",
-        "sealed reflective crack",
-        "sealed_reflective_crack"
+        "Sealed Reflective Crack"
       ]
     },
     {
@@ -437,7 +420,6 @@
       "status": "stable",
       "aliases": [
         "pothole",
-        "Pothole",
         "pit"
       ]
     },
@@ -466,14 +448,11 @@
       "status": "stable",
       "aliases": [
         "Repair",
-        "repair",
         "Patch",
         "Longitudinal Patch",
         "Transverse Patch",
-        "patched crack",
         "patched pothole",
-        "patched alligator crack",
-        "clay-patched crack"
+        "patched alligator crack"
       ]
     },
     {
@@ -501,8 +480,7 @@
       "status": "stable",
       "aliases": [
         "applied_patch",
-        "Applied",
-        "Applied Patch"
+        "Applied"
       ]
     },
     {
@@ -564,15 +542,15 @@
     {
       "canonical_name": "joint.open",
       "display_name": "Open Joint",
-      "description": "Joint whose filler is missing or deteriorated, leaving a visible gap.",
+      "description": "Joint whose sealant or filler is missing or deteriorated, leaving an open gap that lets water in. A joint distress, unlike an intact joint.",
       "parent_canonical_name": "joint.generic",
       "hierarchy_level": 2,
       "is_leaf": true,
-      "damage_family": "pavement_joint",
+      "damage_family": "joint_distress",
       "damage_subtype": "open_joint",
-      "role": "context",
-      "semantic_role": "road_feature",
-      "training_role": "context",
+      "role": "damage_target",
+      "semantic_role": "damage",
+      "training_role": "target",
       "valid_tasks": [
         "classification",
         "object_detection",
@@ -669,7 +647,6 @@
       "status": "provisional",
       "aliases": [
         "drill_hole",
-        "drill hole",
         "core hole"
       ]
     },
@@ -695,10 +672,9 @@
         "bbox",
         "mask"
       ],
-      "status": "dataset_specific",
+      "status": "provisional",
       "aliases": [
-        "rutting",
-        "Rutting"
+        "rutting"
       ]
     },
     {
@@ -726,9 +702,7 @@
       "status": "provisional",
       "aliases": [
         "raveling",
-        "ravelling",
-        "Raveling",
-        "Ravelling"
+        "ravelling"
       ]
     },
     {
@@ -756,7 +730,6 @@
       "status": "provisional",
       "aliases": [
         "bleeding",
-        "Bleeding",
         "flushing"
       ]
     },
@@ -784,8 +757,7 @@
       ],
       "status": "stable",
       "aliases": [
-        "road_marking",
-        "Road Marking"
+        "road_marking"
       ]
     },
     {
@@ -810,7 +782,7 @@
         "bbox",
         "mask"
       ],
-      "status": "provisional",
+      "status": "stable",
       "aliases": [
         "worn road marking",
         "faded road marking",
@@ -844,8 +816,7 @@
       ],
       "status": "stable",
       "aliases": [
-        "road_verge",
-        "Road Verge"
+        "road_verge"
       ]
     },
     {
@@ -858,7 +829,7 @@
       "damage_family": "context_non_damage",
       "damage_subtype": "curb",
       "role": "context",
-      "semantic_role": "non_road_context",
+      "semantic_role": "road_feature",
       "training_role": "context",
       "valid_tasks": [
         "classification",
@@ -885,7 +856,7 @@
       "damage_family": "context_non_damage",
       "damage_subtype": "cobblestone",
       "role": "context",
-      "semantic_role": "non_road_context",
+      "semantic_role": "road_feature",
       "training_role": "context",
       "valid_tasks": [
         "classification",
@@ -953,8 +924,7 @@
       ],
       "status": "dataset_specific",
       "aliases": [
-        "object_fixed",
-        "Object Fixed"
+        "object_fixed"
       ]
     },
     {
@@ -981,8 +951,7 @@
       ],
       "status": "dataset_specific",
       "aliases": [
-        "object_mobile",
-        "Object Mobile"
+        "object_mobile"
       ]
     },
     {
@@ -1011,8 +980,7 @@
       "aliases": [
         "debris",
         "litter",
-        "street waste",
-        "Street Waste"
+        "street waste"
       ]
     },
     {
@@ -1024,34 +992,6 @@
       "is_leaf": true,
       "damage_family": "context_non_damage",
       "damage_subtype": "surface_water",
-      "role": "context",
-      "semantic_role": "road_feature",
-      "training_role": "context",
-      "valid_tasks": [
-        "classification",
-        "object_detection",
-        "segmentation"
-      ],
-      "supports_instance_geometry": [
-        "image_level",
-        "bbox",
-        "mask"
-      ],
-      "status": "stable",
-      "aliases": [
-        "puddle",
-        "Puddle"
-      ]
-    },
-    {
-      "canonical_name": "context.surface_water_drain",
-      "display_name": "Surface Water Drain",
-      "description": "Drainage inlet, gully or grate.",
-      "parent_canonical_name": null,
-      "hierarchy_level": 1,
-      "is_leaf": true,
-      "damage_family": "context_non_damage",
-      "damage_subtype": "surface_water_drain",
       "role": "context",
       "semantic_role": "non_road_context",
       "training_role": "context",
@@ -1065,10 +1005,36 @@
         "bbox",
         "mask"
       ],
+      "status": "stable",
+      "aliases": [
+        "puddle"
+      ]
+    },
+    {
+      "canonical_name": "context.surface_water_drain",
+      "display_name": "Surface Water Drain",
+      "description": "Drainage inlet, gully or grate.",
+      "parent_canonical_name": null,
+      "hierarchy_level": 1,
+      "is_leaf": true,
+      "damage_family": "context_non_damage",
+      "damage_subtype": "surface_water_drain",
+      "role": "context",
+      "semantic_role": "road_feature",
+      "training_role": "context",
+      "valid_tasks": [
+        "classification",
+        "object_detection",
+        "segmentation"
+      ],
+      "supports_instance_geometry": [
+        "image_level",
+        "bbox",
+        "mask"
+      ],
       "status": "dataset_specific",
       "aliases": [
-        "surface_water_drain",
-        "Surface Water Drain"
+        "surface_water_drain"
       ]
     },
     {
@@ -1095,8 +1061,7 @@
       ],
       "status": "dataset_specific",
       "aliases": [
-        "street_inventory",
-        "Street Inventory"
+        "street_inventory"
       ]
     },
     {
@@ -1123,8 +1088,7 @@
       ],
       "status": "stable",
       "aliases": [
-        "speed bump",
-        "Speed Bump"
+        "speed bump"
       ]
     },
     {
@@ -1149,13 +1113,10 @@
         "bbox",
         "mask"
       ],
-      "status": "dataset_specific",
+      "status": "stable",
       "aliases": [
         "manhole",
-        "Manhole",
-        "manhole cover",
-        "Manhole Cover",
-        "manhole_cover"
+        "manhole cover"
       ]
     },
     {
@@ -1182,9 +1143,7 @@
       ],
       "status": "provisional",
       "aliases": [
-        "induction_loop",
-        "induction loop",
-        "Induction Loop"
+        "induction_loop"
       ]
     },
     {
@@ -1209,7 +1168,6 @@
       "status": "stable",
       "aliases": [
         "non-cracked",
-        "non cracked",
         "negative",
         "normal",
         "intact",
@@ -1329,11 +1287,28 @@
   ],
   "mapping_overrides": [
     {
-      "source_label": "Oblique crack",
-      "canonical_name": "crack.diagonal",
-      "mapping_type": "normalized",
+      "source_label": "Other",
+      "canonical_name": "class.unknown",
+      "mapping_type": "lossy",
+      "mapping_confidence": "medium",
+      "source_dataset_id": "pavedistress-classification",
+      "mapping_note": "PaveDistress 'Other' mixes manhole covers, road studs, joints, guardrail posts, water stains and uncertain images."
+    },
+    {
+      "source_label": "Map crack",
+      "canonical_name": "crack.alligator",
+      "mapping_type": "inferred",
       "mapping_confidence": "high",
-      "source_dataset_id": "*"
+      "source_dataset_id": "pavedistress-classification",
+      "mapping_note": "Map cracking (Chinese 龟裂) is the interconnected-polygon cracking pattern that LRDDB calls alligator cracking."
+    },
+    {
+      "source_label": "Background",
+      "canonical_name": "class.negative",
+      "mapping_type": "inferred",
+      "mapping_confidence": "high",
+      "source_dataset_id": "pavedistress-classification",
+      "mapping_note": "PaveDistress Background images show road surface with none of its distress classes."
     }
   ],
   "dataset_codebooks": {
@@ -1349,9 +1324,11 @@
         },
         "D01": {
           "canonical_name": "crack.longitudinal",
-          "description": "Longitudinal Crack (variant)",
+          "description": "Longitudinal construction joint crack",
           "mapping_review_status": "reviewed",
-          "mapping_confidence": "high"
+          "mapping_confidence": "high",
+          "mapping_type": "lossy",
+          "mapping_note": "Merged into crack.longitudinal with D00; the construction-joint distinction is not kept."
         },
         "D10": {
           "canonical_name": "crack.transverse",
@@ -1361,9 +1338,11 @@
         },
         "D11": {
           "canonical_name": "crack.transverse",
-          "description": "Transverse Crack (variant)",
+          "description": "Transverse construction joint crack",
           "mapping_review_status": "reviewed",
-          "mapping_confidence": "high"
+          "mapping_confidence": "high",
+          "mapping_type": "lossy",
+          "mapping_note": "Merged into crack.transverse with D10; the construction-joint distinction is not kept."
         },
         "D20": {
           "canonical_name": "crack.alligator",
@@ -1375,7 +1354,8 @@
           "canonical_name": "pothole",
           "description": "Pothole",
           "mapping_review_status": "reviewed",
-          "mapping_confidence": "high"
+          "mapping_confidence": "high",
+          "mapping_note": "Pothole in RDD2022; the original Japanese RDD definition of D40 also covered rutting, bumps and separation."
         },
         "D43": {
           "canonical_name": "context.road_marking.worn",
@@ -1420,8 +1400,8 @@
           "mapping_confidence": "high"
         },
         "D30": {
-          "canonical_name": "repair.general",
-          "description": "Repaired cracks",
+          "canonical_name": "crack.sealed",
+          "description": "Repaired (sealed) cracks; crack type not given",
           "mapping_review_status": "reviewed",
           "mapping_confidence": "high"
         },
@@ -1450,8 +1430,8 @@
           "mapping_confidence": "high"
         },
         "D80": {
-          "canonical_name": "patch.applied",
-          "description": "Patchy road sections",
+          "canonical_name": "repair.general",
+          "description": "Patchy road sections (patch type not given)",
           "mapping_review_status": "reviewed",
           "mapping_confidence": "high"
         },

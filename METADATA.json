@@ -19,7 +19,7 @@
       "primary_task": "segmentation",
       "task_subtype": "semantic_segmentation"
     },
-    "label_taxonomy_version": "road_damage_v2.1",
+    "label_taxonomy_version": "road_damage_v2.2",
     "segmentation_type": "semantic_segmentation",
     "task_subtype": "semantic_segmentation"
   },
@@ -118,13 +118,28 @@
           "description": "Crack500 class: crack",
           "color": "#294F71",
           "canonical_name": "crack",
-          "instances": 3200
+          "instances": 3200,
+          "source_values": [
+            255
+          ]
         }
-      ]
+      ],
+      "label_encoding": {
+        "kind": "mask_pixel_value",
+        "read_as": "grayscale_8bit",
+        "non_class_values": [
+          {
+            "value": 0,
+            "name": "background",
+            "canonical_name": "background"
+          }
+        ],
+        "note": "1-bit PNG masks: the crack bit reads as 1 in 1-bit mode and as 255 in 8-bit grayscale."
+      }
     }
   ],
   "class_taxonomy": {
-    "version": "road_damage_v2.1",
+    "version": "road_damage_v2.2",
     "classes": [
       {
         "canonical_name": "crack",
@@ -137,15 +152,14 @@
         "status": "stable",
         "is_damage_target": true,
         "aliases": [
-          "crack",
-          "cracked"
+          "Crack"
         ],
         "source_labels": [
           "crack"
         ],
         "taxonomy_source": "registry",
         "taxonomy_unresolved": false,
-        "mapping_type": "codebook",
+        "mapping_type": "exact",
         "mapping_confidence": "high",
         "description": "Linear fracture in the pavement surface. Used when the source does not distinguish crack types."
       }

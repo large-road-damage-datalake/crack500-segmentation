@@ -23,6 +23,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 # Import local modules
 from generate_visualizations import generate_visualizations
 from enrich_metadata import enrich_metadata_from_stats
+from finalize_package_metadata import finalize as finalize_package_metadata
 from build_artifacts import build_artifacts
 from validate_dataset_package import print_validation_report
 from task_classification import resolve_task_classification
@@ -116,6 +117,21 @@ def create_output_structure(output_dir):
     print(f"✓ Created directory structure in {output_dir}")
 
 
+def _clear_template_classes(metadata_path):
+    """Drop the template's example class so enrichment builds the schema from the dataset's labels."""
+    if not os.path.isfile(metadata_path):
+        return
+    with open(metadata_path, 'r', encoding='utf-8-sig') as f:
+        metadata = json.load(f)
+    metadata['annotation_schema'] = []
+    taxonomy = metadata.get('class_taxonomy')
+    if isinstance(taxonomy, dict):
+        taxonomy.update({'classes': [], 'damage_types': [], 'unresolved_labels': []})
+    with open(metadata_path, 'w', encoding='utf-8') as f:
+        json.dump(metadata, f, indent=2, ensure_ascii=False)
+        f.write(chr(10))
+
+
 def copy_template_files(output_dir):
     """Copy template docs and scaffold into output package."""
     # The template root is a sibling folder in the workspace, or the parent of
@@ -158,6 +174,7 @@ def copy_template_files(output_dir):
         dst = os.path.join(output_dir, file)
         if os.path.exists(src):
             shutil.copy(src, dst)
+    _clear_template_classes(os.path.join(output_dir, 'METADATA.json'))
 
     # Copy src package and helper scripts in the generated dataset package.
     src_src = os.path.join(template_dir, 'src')
@@ -355,6 +372,8 @@ def main():
         metadata_path = os.path.join(args.output, 'METADATA.json')
         enrich_metadata_from_stats(metadata_path, stats_data, config, refresh_only=args.refresh)
         print(f"✓ METADATA.json enriched")
+        finalize_package_metadata(args.config, args.output)
+        print(f"✓ Label encoding and taxonomy registry applied")
     except Exception as e:
         print(f"⚠️  Warning: Metadata enrichment failed: {e}")
 

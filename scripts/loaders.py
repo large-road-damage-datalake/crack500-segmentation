@@ -757,23 +757,36 @@ def load_voc_stats(images_root, annotations_root=None, class_map=None, class_exc
     return stats
 
 
-def load_image_folder_stats(images_root, class_map=None, class_exclude=None):
+def load_image_folder_stats(images_root, class_map=None, class_exclude=None, split_subfolders=None):
+    """Image-level classes from folder names.
+
+    Folders listed in `split_subfolders` hold one sub-folder per finer class; each sub-folder
+    becomes its own class, labelled by the sub-folder name.
+    """
     if not os.path.isdir(images_root):
         return None
 
     class_map = class_map or {}
     class_exclude = set(class_exclude or [])
+    split_subfolders = set(split_subfolders or [])
     stats = _new_stats_base(num_images=0)
 
-    class_dirs = [
-        d for d in sorted(os.listdir(images_root))
-        if os.path.isdir(os.path.join(images_root, d))
-    ]
+    class_dirs = []
+    for d in sorted(os.listdir(images_root)):
+        path = os.path.join(images_root, d)
+        if not os.path.isdir(path):
+            continue
+        if d in split_subfolders:
+            class_dirs.extend(
+                (sub, os.path.join(path, sub)) for sub in sorted(os.listdir(path))
+                if os.path.isdir(os.path.join(path, sub))
+            )
+        else:
+            class_dirs.append((d, path))
 
-    for cls in class_dirs:
+    for cls, class_path in class_dirs:
         if cls in class_exclude:
             continue
-        class_path = os.path.join(images_root, cls)
         target_cls = class_map.get(cls, cls)
         class_images = []
         for root, _, files in os.walk(class_path):
