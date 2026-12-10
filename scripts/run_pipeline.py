@@ -13,6 +13,7 @@ import argparse
 import yaml
 import json
 import os
+import re
 import sys
 import shutil
 from pathlib import Path
@@ -27,6 +28,14 @@ from finalize_package_metadata import finalize as finalize_package_metadata
 from build_artifacts import build_artifacts
 from validate_dataset_package import print_validation_report
 from task_classification import resolve_task_classification
+from package_details import apply_details, config_errors
+from submission_checks import print_submission_report
+from file_country_views import (
+    SUPPORTED_FORMATS as FILE_COUNTRY_FORMATS,
+    build_country_views,
+    prefixes_from_config,
+    record_country_counts,
+)
 
 
 def _format_size(num_bytes):
@@ -95,8 +104,30 @@ def validate_config(config_path):
     if config['format'] not in supported_formats:
         print(f"❌ Error: Unsupported format '{config['format']}'")
         return False
-    
-    return True
+
+    errors = config_errors(config) if 'details' in config else []
+    if prefixes_from_config(config) and config['format'] not in FILE_COUNTRY_FORMATS:
+        errors.append(f"countries[].files_start_with works only for {', '.join(FILE_COUNTRY_FORMATS)}")
+    for error in errors:
+        print(f"❌ Error: {error}")
+
+    return not errors
+
+
+def strip_local_paths(output_dir):
+    """Remove folder paths from sample lists and XML labels, so a package never shows local folders."""
+    for manifest in Path(output_dir, 'visualizations').rglob('samples_manifest.json'):
+        payload = json.loads(manifest.read_text(encoding='utf-8'))
+        for entry in payload.get('samples', []):
+            if entry.get('source'):
+                entry['source'] = os.path.basename(entry['source'])
+        manifest.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+    # Pascal VOC's <path> records where the annotator kept the image. Bytes keep any encoding intact.
+    for label in Path(output_dir, 'visualizations').rglob('*.xml'):
+        raw = label.read_bytes()
+        cleaned = re.sub(rb'[ \t]*<path>[^<]*</path>[ \t]*(\r?\n)?', b'', raw)
+        if cleaned != raw:
+            label.write_bytes(cleaned)
 
 
 def create_output_structure(output_dir):
@@ -384,12 +415,26 @@ def main():
     except Exception as e:
         print(f"⚠️  Warning: Artifact build failed: {e}")
 
+    # Failures here stop the run: a package with missing details must not look finished.
+    if 'details' in config:
+        apply_details(config, args.output)
+        print("✓ Package details and documents written from the config")
+    country_prefixes = prefixes_from_config(config)
+    if country_prefixes:
+        resolved = _resolve_split_paths(config, config['_config_dir'])
+        record_country_counts(args.output, config, build_country_views(resolved, args.output, country_prefixes))
+        print("✓ Country views built from file names")
+    strip_local_paths(args.output)
+
     # Step 8: Strict validation gate
     if not args.no_strict:
         print(f"\n8️⃣  Running strict package validation...")
         valid = print_validation_report(args.output)
         if not valid:
             print("\n❌ Package is not publication-ready. Fix validation errors and rerun.")
+            sys.exit(2)
+        if 'details' in config and not print_submission_report(args.output):
+            print("\n❌ Package cannot be submitted yet. Fix the points above and rerun.")
             sys.exit(2)
     
     # Step 9: GitHub push (optional)
@@ -407,10 +452,9 @@ def main():
     print(f"🎨 Visualizations: {os.path.join(args.output, 'visualizations')}")
     print(f"📄 Metadata: {os.path.join(args.output, 'METADATA.json')}")
     print("\nNext steps:")
-    print("1. Review METADATA.json and update any missing fields manually")
-    print("2. Review statistics and visualizations")
-    print("3. Create GitHub repo in organization")
-    print("4. Push to GitHub: git push origin main")
+    print("1. Read README.md and METADATA.json")
+    print("2. Look at the sample images in visualizations/samples")
+    print("3. To change anything, edit the config and run the pipeline again")
     print("=" * 60)
 
 
