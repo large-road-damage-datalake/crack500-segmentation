@@ -198,6 +198,27 @@
       "annotation_size_differs_from_image": 3
     }
   },
+  "image_overlap": {
+    "n_unique_images": 494,
+    "rule": "Copies, resized copies and crops of an image in another LRDDB package count once, in the package that holds the original.",
+    "audit_date": "2026-12-10",
+    "counted_elsewhere": [],
+    "duplicate_files": 0,
+    "reused_by": [
+      {
+        "dataset": "crackseg9k-segmentation",
+        "n_images": 3126,
+        "relation": "crops",
+        "detail": "Tiles cut from 442 Crack500 photos (a 4 x 4 grid per photo)."
+      },
+      {
+        "dataset": "udtiri-crack-segmentation",
+        "n_images": 657,
+        "relation": "crops",
+        "detail": "Regions of Crack500 photos, downscaled."
+      }
+    ]
+  },
   "geographic_coverage": {
     "countries": [
       {
